@@ -27,19 +27,31 @@
 <a class="cta" href="play.html">Play now</a><a class="alt" href="#how">See how it works</a>
 <p class="note">Free to play in your browser. 40 cards across eight SQE1 subject areas to start, with a larger paid bank in development.</p>
 </div>
-<div class="demo" role="group" aria-label="Example question card">
-<div class="tag">Example card · Contract &amp; Tort</div>
-<p>Ana posts her acceptance on Monday. Before it arrives, the offeror phones to revoke the offer. Is there a contract?</p>
-<div class="opt r"><b>A</b><span>Yes, formed on posting ✓</span></div>
-<div class="opt"><b>B</b><span>No, the revocation came first</span></div>
-<div class="opt"><b>C</b><span>Yes, formed on receipt</span></div>
-<div class="opt"><b>D</b><span>No, the offer lapsed when she posted</span></div>
-<div class="opt"><b>E</b><span>Yes, but only with written consent to postal acceptance</span></div>
-<div class="chips">Your stake <span class="chip f"></span><span class="chip f"></span><span class="chip"></span> 2 chips</div>
-<div class="res"><b>Correct, +2 chips.</b> Acceptance takes effect when the letter is posted.</div>
+<div class="demo" id="hc" role="group" aria-label="Try an example question">
+<div class="tag">Try one now · Contract &amp; Tort</div>
+<p id="hq">Ana posts her acceptance on Monday. Before it arrives, the offeror phones to revoke the offer. Is there a contract?</p>
+<div class="hc-stake" id="hs"><span>How sure are you?</span><span class="g-seg" role="group" aria-label="Stake"><button type="button" class="g-btn" data-s="1" aria-pressed="true">1 · Guessing</button><button type="button" class="g-btn" data-s="2" aria-pressed="false">2 · Fairly sure</button><button type="button" class="g-btn" data-s="3" aria-pressed="false">3 · Certain</button></span></div>
+<div class="g-opts" id="ho"></div>
+<div class="g-fb" id="hf" role="status" tabindex="-1" hidden></div>
+<p class="hc-foot" id="hn">Pick a stake, then tap an answer.</p>
 </div>
 </div>
 
+<section id="report">
+<div class="rp-grid">
+<div>
+<h2>Then see where you are weak</h2>
+<p class="intro">Every answer carries a stake, so Admitted can tell the difference between a topic you know, a topic you are guessing, and a topic you are confidently wrong about. At the end of each game you get a confidence report by subject.</p>
+<ul class="rp-list"><li><b>Sure but wrong</b> shows what to revise first.</li><li><b>Unsure but right</b> shows what you know better than you think.</li></ul>
+<a class="cta" href="play.html">Play a full round</a>
+</div>
+<div class="demo"><div class="tag">Example report · illustration, not real data</div><h3 style="margin:0 0 4px">Revise first: Property, Ethics</h3>
+<div class="g-rr"><div class="g-rh"><b>Property, land law &amp; trusts</b><span>6/10 correct</span></div><span class="g-tp"><i style="width:60%"></i></span><div class="g-tags"><em class="bad">3 sure but wrong</em><em class="ok">1 unsure but right</em></div></div>
+<div class="g-rr"><div class="g-rh"><b>Ethics</b><span>7/10 correct</span></div><span class="g-tp"><i style="width:70%"></i></span><div class="g-tags"><em class="bad">2 sure but wrong</em></div></div>
+<div class="g-rr"><div class="g-rh"><b>Contract &amp; Tort</b><span>9/10 correct</span></div><span class="g-tp"><i style="width:90%"></i></span><div class="g-tags"><em class="ok">2 unsure but right</em></div></div>
+</div>
+</div>
+</section>
 
 <section id="how">
 <h2>One turn, four steps</h2>
@@ -75,6 +87,7 @@
 </div></footer>
 <script src="config.js"></script>
 <script src="site.js"></script>
+<script src="home.js"></script>
 
 </body>
 </html>

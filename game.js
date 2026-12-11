@@ -1,7 +1,9 @@
 (function(){
+"use strict";
+var NEED=5;
 var N={ct:"Contract & Tort",bu:"Business law & practice",dr:"Dispute resolution",ls:"Legal system",et:"Ethics",pr:"Property, land law & trusts",cr:"Crime & procedure",wi:"Wills & intestacy"};
 var T={f1:["ct","bu","dr","ls","et"],f2:["pr","cr","wi"]};T.all=T.f1.concat(T.f2);
-var P=[.6,.5];
+var P=[.75,.6];
 var Q=[
 ["ct","Ana posts her acceptance on Monday. Before it arrives, the offeror’s revocation reaches her by phone. The letter arrives Wednesday. Is there a contract?",["Yes, formed on posting.","No, the revocation came first.","Yes, formed on receipt.","No, the offer lapsed when she posted.","Yes, but only if the offeror agreed in writing to postal acceptance."],0,"Under the postal rule, acceptance takes effect when the letter is posted, so the contract was formed before the revocation reached Ana. Adams v Lindsell (1818); Henthorn v Fraser [1892]."],
 ["ct","Lee paints Mo’s fence without being asked. Afterwards Mo promises to pay him £100. Can Lee enforce the promise as a contract?",["Yes, Mo benefited from the work.","No, the work was past consideration.","Yes, any later promise binds.","Yes, because Lee relied on the promise.","No, because contracts for services must be in writing."],1,"Consideration must not be past. The work was done before the promise and without a request, so it cannot support it. Re McArdle [1951]; Roscorla v Thomas (1842)."],
@@ -27,61 +29,198 @@ var Q=[
 ["cr","In which court does every criminal prosecution in England and Wales begin?",["The Crown Court","The Court of Appeal","The High Court","The magistrates’ court","The Supreme Court"],3,"All criminal cases start in the magistrates’ court. Indictable-only offences are then sent to the Crown Court. Crime and Disorder Act 1998 s 51."],
 ["wi","A will is signed by the testator in front of one witness, who also signs. Is it validly executed?",["Yes, one witness is enough.","No, two witnesses must be present together.","Yes, if the testator is over 18.","No, three witnesses are needed.","Yes, if the witness is a solicitor."],1,"The testator’s signature must be made or acknowledged in the presence of two or more witnesses present at the same time, who each attest. Wills Act 1837 s 9."],
 ["wi","Alex dies intestate, married, with no children. Who inherits under the intestacy rules?",["His spouse takes everything","His parents take everything","His spouse and parents share equally","His siblings take everything","The Crown takes everything"],0,"Where there are no children or other issue, the spouse or civil partner takes the whole estate. Administration of Estates Act 1925, as amended."],
-["wi","Sam and Jo lived together for 20 years but never married. Sam dies intestate. Does Jo inherit under the intestacy rules?",["Yes, after 20 years she counts as a spouse","Yes, but only half","Yes, as a common-law spouse","Yes, if they lived together for two years","No, unmarried partners do not inherit on intestacy"],4,"The intestacy rules do not protect cohabitants. Jo may be able to claim reasonable provision under the Inheritance (Provision for Family and Dependants) Act 1975."]
+["wi","Sam and Jo lived together for 20 years but never married. Sam dies intestate. Does Jo inherit under the intestacy rules?",["Yes, after 20 years she counts as a spouse","Yes, but only half","Yes, as a common-law spouse","Yes, if they lived together for two years","No, unmarried partners do not inherit on intestacy"],4,"The intestacy rules do not protect cohabitants. Jo may be able to claim reasonable provision under the Inheritance (Provision for Family and Dependants) Act 1975."],
+["ct", "A supplier’s standard terms say: ‘We exclude all liability for death or personal injury caused by our negligence.’ What is the effect of that term?", ["It is valid if the customer was given a copy.", "It is valid between two businesses.", "It is valid if the customer signed the terms.", "It is valid if it is reasonable.", "It is ineffective, because that liability cannot be excluded."], 4, "Liability for death or personal injury resulting from negligence cannot be excluded or restricted by a contract term or notice. Unfair Contract Terms Act 1977 s 2(1); Consumer Rights Act 2015 s 65."],
+["bu", "A director of a private company has a personal interest in a proposed transaction with the company. What must the director do?", ["Resign from the board before the deal.", "Obtain the court’s approval.", "Declare the nature and extent of the interest to the other directors.", "Say nothing if the interest is small.", "Tell the shareholders within 14 days of the deal."], 2, "A director must declare the nature and extent of any interest in a proposed transaction or arrangement to the other directors. Companies Act 2006 s 177."],
+["bu", "What majority of votes is needed to pass a special resolution of a company’s members?", ["A simple majority of 50% plus one.", "At least 60%.", "At least two-thirds.", "Unanimity.", "At least 75%."], 4, "A special resolution needs a majority of at least 75% of the votes cast. Companies Act 2006 s 283."],
+["dr", "A defendant files an acknowledgment of service. How long do they then have to file a defence, counted from service of the particulars of claim?", ["7 days", "14 days", "21 days", "28 days", "56 days"], 3, "A defendant who files an acknowledgment of service has 28 days from service of the particulars of claim to file a defence. CPR 15.4."],
+["dr", "Under the Practice Direction on pre-action conduct, which document does a claimant normally send first to set out the claim?", ["A claim form", "A Part 36 offer", "A letter of claim", "A directions questionnaire", "A witness statement"], 2, "The claimant writes to the defendant with concise details of the claim, and the defendant responds, before proceedings are issued. Practice Direction – Pre-Action Conduct and Protocols."],
+["ls", "What does the term ‘ratio decidendi’ mean?", ["A judge’s passing remarks on the law.", "The facts of the case.", "The order the court made.", "A dissenting judgment.", "The legal reasoning necessary to reach the decision."], 4, "The ratio is the reasoning essential to the decision and is the part that binds later courts. Remarks that are not essential are obiter dicta."],
+["ls", "A court finds that an Act of Parliament cannot be read compatibly with a Convention right. What can it do under the Human Rights Act 1998?", ["Strike the Act down.", "Refuse to apply the Act in that case.", "Repeal the offending section.", "Declare the Act incompatible, leaving it valid and in force.", "Order Parliament to amend the Act."], 3, "Courts can make a declaration of incompatibility, which does not affect the validity of the Act and leaves the response to Parliament. Human Rights Act 1998 s 4."],
+["et", "You realise you have made a significant mistake that could give your client a claim against you. What must you do?", ["Wait to see whether the client notices.", "Tell only the SRA.", "Tell the client promptly, explain what happened and put it right where possible.", "Quietly fix it without telling the client.", "Tell the other side first."], 2, "You must tell the client promptly and give enough information for them to understand what has happened, and take steps to put it right where possible. SRA Code of Conduct for Solicitors (rules on service and competence)."],
+["et", "Two clients ask your firm to act for them in a matter where their interests conflict. What is the general rule?", ["You may act if both clients agree verbally.", "You may act if you build an information barrier.", "You may act if you reduce your fees.", "You must not act, subject to limited exceptions with informed written consent and safeguards.", "You may always act if each client has a separate solicitor in the firm."], 3, "A solicitor must not act where there is a conflict, or a significant risk of one, unless a narrow exception applies, such as a substantial common interest or clients competing for the same objective, with informed consent in writing. SRA Code of Conduct for Solicitors, para 6.2."],
+["pr", "Under the Land Registration Act 2002, which interest can bind a buyer of registered land even though it is not on the register?", ["Any promise made orally by the seller.", "Any interest more than ten years old.", "Any interest the buyer was told about by the seller’s agent.", "The interest of a person in actual occupation of the land.", "An interest held by the seller’s bank."], 3, "Some interests of a person in actual occupation override a registered disposition. Land Registration Act 2002 Sch 3 para 2; Williams & Glyn’s Bank v Boland [1981]."],
+["pr", "Two joint tenants own a house. One serves written notice to sever the joint tenancy. What is the effect?", ["The joint tenancy continues unchanged.", "The other co-owner takes the whole house.", "They become tenants in common in equal shares.", "The house must be sold.", "The co-owner who served notice takes the whole house."], 2, "Severance turns a joint tenancy into a tenancy in common in equal shares and ends the right of survivorship. Law of Property Act 1925 s 36(2)."],
+["cr", "How is dishonesty tested in theft since Ivey v Genting?", ["Whether ordinary decent people would see the conduct as dishonest, given the defendant’s actual knowledge or belief about the facts.", "Whether the defendant believed their conduct was dishonest.", "Whether the defendant meant to cause the owner loss.", "Whether the defendant was reckless about the owner’s rights.", "Whether the owner would have objected."], 0, "The court establishes the defendant’s actual state of knowledge or belief, then applies the standards of ordinary decent people. Ivey v Genting Casinos [2017]; confirmed for criminal cases in R v Barton and Booth [2020]."],
+["cr", "Which defence can reduce murder to manslaughter where the defendant lost self-control because of a qualifying trigger?", ["Duress.", "Necessity.", "Self-defence.", "Loss of control.", "Consent."], 3, "Loss of control is a partial defence to murder. Coroners and Justice Act 2009 ss 54 and 55. Duress is not available as a defence to murder."],
+["wi", "A will is witnessed by two people, and one of them is a beneficiary under it. What is the effect?", ["The whole will is void.", "The gift to the witness is halved.", "Nothing, as a beneficiary may witness and take.", "The gift to the witness fails but the will is otherwise valid.", "The will is valid only if a solicitor drafted it."], 3, "A beneficiary who witnesses the will, or whose spouse does, loses their gift unless the will is validly attested without their signature. Wills Act 1837 s 15; Wills Act 1968 s 1."],
+["wi", "Joe makes a will and later marries Lena. The will was not made in contemplation of that marriage. What is the effect of the marriage?", ["It revokes the will.", "It has no effect on the will.", "Only gifts to Joe’s former partner fail.", "Lena takes half under the will.", "The will is suspended until Lena agrees."], 0, "Marriage or civil partnership revokes an existing will unless it was made in contemplation of it. Wills Act 1837 s 18."]
 ];
-var g=document.getElementById("game"),st,mode="solo",track="f1";
+var MAS={"idle": "<svg class=\"g-mas\" viewBox=\"0 0 120 120\" aria-hidden=\"true\" focusable=\"false\"><path d=\"M24 120 Q28 96 60 96 Q92 96 96 120Z\" fill=\"#14213D\"/><path d=\"M54 97 L59 97 L58 113 L53 112Z\" fill=\"#fff\"/><path d=\"M61 97 L66 97 L67 112 L62 113Z\" fill=\"#fff\"/><g fill=\"#14213D\" stroke=\"#14213D\" stroke-width=\"5\"><circle cx=\"30\" cy=\"66\" r=\"10\"/><circle cx=\"28\" cy=\"82\" r=\"10\"/><circle cx=\"90\" cy=\"66\" r=\"10\"/><circle cx=\"92\" cy=\"82\" r=\"10\"/></g><g fill=\"#F6F1E7\"><circle cx=\"30\" cy=\"66\" r=\"10\"/><circle cx=\"28\" cy=\"82\" r=\"10\"/><circle cx=\"90\" cy=\"66\" r=\"10\"/><circle cx=\"92\" cy=\"82\" r=\"10\"/></g><ellipse cx=\"60\" cy=\"70\" rx=\"25\" ry=\"27\" fill=\"#F8D9B5\" stroke=\"#14213D\" stroke-width=\"3\"/><g fill=\"#14213D\" stroke=\"#14213D\" stroke-width=\"5\"><circle cx=\"36\" cy=\"50\" r=\"13\"/><circle cx=\"48\" cy=\"38\" r=\"14\"/><circle cx=\"63\" cy=\"35\" r=\"14\"/><circle cx=\"78\" cy=\"40\" r=\"14\"/><circle cx=\"86\" cy=\"52\" r=\"12\"/><circle cx=\"60\" cy=\"48\" r=\"12\"/></g><g fill=\"#F6F1E7\"><circle cx=\"36\" cy=\"50\" r=\"13\"/><circle cx=\"48\" cy=\"38\" r=\"14\"/><circle cx=\"63\" cy=\"35\" r=\"14\"/><circle cx=\"78\" cy=\"40\" r=\"14\"/><circle cx=\"86\" cy=\"52\" r=\"12\"/><circle cx=\"60\" cy=\"48\" r=\"12\"/></g><circle cx=\"50\" cy=\"72\" r=\"3.6\" fill=\"#14213D\"/><circle cx=\"51.2\" cy=\"70.8\" r=\"1.1\" fill=\"#fff\"/><circle cx=\"70\" cy=\"72\" r=\"3.6\" fill=\"#14213D\"/><circle cx=\"71.2\" cy=\"70.8\" r=\"1.1\" fill=\"#fff\"/><circle cx=\"42\" cy=\"81\" r=\"4\" fill=\"#F4A3A3\" opacity=\".6\"/><circle cx=\"78\" cy=\"81\" r=\"4\" fill=\"#F4A3A3\" opacity=\".6\"/><path d=\"M52 82 Q60 89 68 82\" fill=\"none\" stroke=\"#14213D\" stroke-width=\"3\" stroke-linecap=\"round\"/></svg>", "happy": "<svg class=\"g-mas\" viewBox=\"0 0 120 120\" aria-hidden=\"true\" focusable=\"false\"><path d=\"M24 120 Q28 96 60 96 Q92 96 96 120Z\" fill=\"#14213D\"/><path d=\"M54 97 L59 97 L58 113 L53 112Z\" fill=\"#fff\"/><path d=\"M61 97 L66 97 L67 112 L62 113Z\" fill=\"#fff\"/><g fill=\"#14213D\" stroke=\"#14213D\" stroke-width=\"5\"><circle cx=\"30\" cy=\"66\" r=\"10\"/><circle cx=\"28\" cy=\"82\" r=\"10\"/><circle cx=\"90\" cy=\"66\" r=\"10\"/><circle cx=\"92\" cy=\"82\" r=\"10\"/></g><g fill=\"#F6F1E7\"><circle cx=\"30\" cy=\"66\" r=\"10\"/><circle cx=\"28\" cy=\"82\" r=\"10\"/><circle cx=\"90\" cy=\"66\" r=\"10\"/><circle cx=\"92\" cy=\"82\" r=\"10\"/></g><ellipse cx=\"60\" cy=\"70\" rx=\"25\" ry=\"27\" fill=\"#F8D9B5\" stroke=\"#14213D\" stroke-width=\"3\"/><g fill=\"#14213D\" stroke=\"#14213D\" stroke-width=\"5\"><circle cx=\"36\" cy=\"50\" r=\"13\"/><circle cx=\"48\" cy=\"38\" r=\"14\"/><circle cx=\"63\" cy=\"35\" r=\"14\"/><circle cx=\"78\" cy=\"40\" r=\"14\"/><circle cx=\"86\" cy=\"52\" r=\"12\"/><circle cx=\"60\" cy=\"48\" r=\"12\"/></g><g fill=\"#F6F1E7\"><circle cx=\"36\" cy=\"50\" r=\"13\"/><circle cx=\"48\" cy=\"38\" r=\"14\"/><circle cx=\"63\" cy=\"35\" r=\"14\"/><circle cx=\"78\" cy=\"40\" r=\"14\"/><circle cx=\"86\" cy=\"52\" r=\"12\"/><circle cx=\"60\" cy=\"48\" r=\"12\"/></g><path d=\"M45 73 Q50 66 55 73\" fill=\"none\" stroke=\"#14213D\" stroke-width=\"3\" stroke-linecap=\"round\"/><path d=\"M65 73 Q70 66 75 73\" fill=\"none\" stroke=\"#14213D\" stroke-width=\"3\" stroke-linecap=\"round\"/><circle cx=\"42\" cy=\"81\" r=\"4\" fill=\"#F4A3A3\" opacity=\".6\"/><circle cx=\"78\" cy=\"81\" r=\"4\" fill=\"#F4A3A3\" opacity=\".6\"/><path d=\"M50 80 Q60 96 70 80Z\" fill=\"#14213D\"/><path d=\"M55 88 Q60 92 65 88 Q60 85 55 88Z\" fill=\"#F08A8A\"/></svg>", "oops": "<svg class=\"g-mas\" viewBox=\"0 0 120 120\" aria-hidden=\"true\" focusable=\"false\"><path d=\"M24 120 Q28 96 60 96 Q92 96 96 120Z\" fill=\"#14213D\"/><path d=\"M54 97 L59 97 L58 113 L53 112Z\" fill=\"#fff\"/><path d=\"M61 97 L66 97 L67 112 L62 113Z\" fill=\"#fff\"/><g fill=\"#14213D\" stroke=\"#14213D\" stroke-width=\"5\"><circle cx=\"30\" cy=\"66\" r=\"10\"/><circle cx=\"28\" cy=\"82\" r=\"10\"/><circle cx=\"90\" cy=\"66\" r=\"10\"/><circle cx=\"92\" cy=\"82\" r=\"10\"/></g><g fill=\"#F6F1E7\"><circle cx=\"30\" cy=\"66\" r=\"10\"/><circle cx=\"28\" cy=\"82\" r=\"10\"/><circle cx=\"90\" cy=\"66\" r=\"10\"/><circle cx=\"92\" cy=\"82\" r=\"10\"/></g><ellipse cx=\"60\" cy=\"70\" rx=\"25\" ry=\"27\" fill=\"#F8D9B5\" stroke=\"#14213D\" stroke-width=\"3\"/><g fill=\"#14213D\" stroke=\"#14213D\" stroke-width=\"5\"><circle cx=\"36\" cy=\"50\" r=\"13\"/><circle cx=\"48\" cy=\"38\" r=\"14\"/><circle cx=\"63\" cy=\"35\" r=\"14\"/><circle cx=\"78\" cy=\"40\" r=\"14\"/><circle cx=\"86\" cy=\"52\" r=\"12\"/><circle cx=\"60\" cy=\"48\" r=\"12\"/></g><g fill=\"#F6F1E7\"><circle cx=\"36\" cy=\"50\" r=\"13\"/><circle cx=\"48\" cy=\"38\" r=\"14\"/><circle cx=\"63\" cy=\"35\" r=\"14\"/><circle cx=\"78\" cy=\"40\" r=\"14\"/><circle cx=\"86\" cy=\"52\" r=\"12\"/><circle cx=\"60\" cy=\"48\" r=\"12\"/></g><circle cx=\"50\" cy=\"72\" r=\"3.6\" fill=\"#14213D\"/><circle cx=\"51.2\" cy=\"70.8\" r=\"1.1\" fill=\"#fff\"/><circle cx=\"70\" cy=\"72\" r=\"3.6\" fill=\"#14213D\"/><circle cx=\"71.2\" cy=\"70.8\" r=\"1.1\" fill=\"#fff\"/><path d=\"M44 63 L55 66\" stroke=\"#14213D\" stroke-width=\"3\" stroke-linecap=\"round\"/><path d=\"M76 63 L65 66\" stroke=\"#14213D\" stroke-width=\"3\" stroke-linecap=\"round\"/><circle cx=\"42\" cy=\"81\" r=\"4\" fill=\"#F4A3A3\" opacity=\".6\"/><circle cx=\"78\" cy=\"81\" r=\"4\" fill=\"#F4A3A3\" opacity=\".6\"/><path d=\"M52 87 Q60 80 68 87\" fill=\"none\" stroke=\"#14213D\" stroke-width=\"3\" stroke-linecap=\"round\"/><path d=\"M91 50 Q96 57 91 62 Q86 57 91 50Z\" fill=\"#8EC9F0\" stroke=\"#14213D\" stroke-width=\"1.5\"/></svg>", "cheer": "<svg class=\"g-mas\" viewBox=\"0 0 120 120\" aria-hidden=\"true\" focusable=\"false\"><path d=\"M30 104 Q10 90 14 66\" fill=\"none\" stroke=\"#14213D\" stroke-width=\"6\" stroke-linecap=\"round\"/><path d=\"M90 104 Q110 90 106 66\" fill=\"none\" stroke=\"#14213D\" stroke-width=\"6\" stroke-linecap=\"round\"/><circle cx=\"14\" cy=\"62\" r=\"7\" fill=\"#F8D9B5\" stroke=\"#14213D\" stroke-width=\"3\"/><circle cx=\"106\" cy=\"62\" r=\"7\" fill=\"#F8D9B5\" stroke=\"#14213D\" stroke-width=\"3\"/><path d=\"M24 120 Q28 96 60 96 Q92 96 96 120Z\" fill=\"#14213D\"/><path d=\"M54 97 L59 97 L58 113 L53 112Z\" fill=\"#fff\"/><path d=\"M61 97 L66 97 L67 112 L62 113Z\" fill=\"#fff\"/><g fill=\"#14213D\" stroke=\"#14213D\" stroke-width=\"5\"><circle cx=\"30\" cy=\"66\" r=\"10\"/><circle cx=\"28\" cy=\"82\" r=\"10\"/><circle cx=\"90\" cy=\"66\" r=\"10\"/><circle cx=\"92\" cy=\"82\" r=\"10\"/></g><g fill=\"#F6F1E7\"><circle cx=\"30\" cy=\"66\" r=\"10\"/><circle cx=\"28\" cy=\"82\" r=\"10\"/><circle cx=\"90\" cy=\"66\" r=\"10\"/><circle cx=\"92\" cy=\"82\" r=\"10\"/></g><ellipse cx=\"60\" cy=\"70\" rx=\"25\" ry=\"27\" fill=\"#F8D9B5\" stroke=\"#14213D\" stroke-width=\"3\"/><g fill=\"#14213D\" stroke=\"#14213D\" stroke-width=\"5\"><circle cx=\"36\" cy=\"50\" r=\"13\"/><circle cx=\"48\" cy=\"38\" r=\"14\"/><circle cx=\"63\" cy=\"35\" r=\"14\"/><circle cx=\"78\" cy=\"40\" r=\"14\"/><circle cx=\"86\" cy=\"52\" r=\"12\"/><circle cx=\"60\" cy=\"48\" r=\"12\"/></g><g fill=\"#F6F1E7\"><circle cx=\"36\" cy=\"50\" r=\"13\"/><circle cx=\"48\" cy=\"38\" r=\"14\"/><circle cx=\"63\" cy=\"35\" r=\"14\"/><circle cx=\"78\" cy=\"40\" r=\"14\"/><circle cx=\"86\" cy=\"52\" r=\"12\"/><circle cx=\"60\" cy=\"48\" r=\"12\"/></g><path d=\"M45 73 Q50 66 55 73\" fill=\"none\" stroke=\"#14213D\" stroke-width=\"3\" stroke-linecap=\"round\"/><path d=\"M65 73 Q70 66 75 73\" fill=\"none\" stroke=\"#14213D\" stroke-width=\"3\" stroke-linecap=\"round\"/><circle cx=\"42\" cy=\"81\" r=\"4\" fill=\"#F4A3A3\" opacity=\".6\"/><circle cx=\"78\" cy=\"81\" r=\"4\" fill=\"#F4A3A3\" opacity=\".6\"/><path d=\"M50 80 Q60 96 70 80Z\" fill=\"#14213D\"/><path d=\"M55 88 Q60 92 65 88 Q60 85 55 88Z\" fill=\"#F08A8A\"/><path d=\"M8 34 l2 5 5 2 -5 2 -2 5 -2 -5 -5 -2 5 -2z\" fill=\"#D9A93F\"/><path d=\"M110 24 l2 5 5 2 -5 2 -2 5 -2 -5 -5 -2 5 -2z\" fill=\"#D9A93F\"/></svg>"};
+var SAY={
+ start:["Pick a stack and let’s earn some stamps!","Ready when you are. Choose a stack."],
+ ask:["Take your time. Stake what you’re sure of.","Think it through, then commit.","Stake more when you’re sure, less when you’re guessing."],
+ right:["Spot on!","Well argued!","Nicely reasoned!","Case closed on that one!"],
+ wrong:["Not quite. Read the note and it will stick.","Objection sustained. Have a look at why.","That one will come back, so learn it now."],
+ stack:["Stack cleared! That’s a stamp!","Every card cleared. Stamp earned!"],
+ win:["Admitted! Congratulations, counsel!"],
+ lose:["Beaten to admission this time. Shuffle up and go again!"]
+};
+var root=document.getElementById("game");
+if(!root)return;
+var mode="solo",track="f1",st,muted=false,reduce=false;
+try{muted=localStorage.getItem("admitted-muted")=="1"}catch(e){}
+try{reduce=window.matchMedia("(prefers-reduced-motion: reduce)").matches}catch(e){}
+
+/* ---------- sound (made in the browser, no audio files) ---------- */
+var AC=window.AudioContext||window.webkitAudioContext,ctx=null;
+function audio(){
+ if(muted||!AC)return null;
+ try{if(!ctx)ctx=new AC();if(ctx.state==="suspended")ctx.resume()}catch(e){return null}
+ return ctx;
+}
+function tone(f,at,dur,type,vol){
+ var c=audio();if(!c)return;
+ try{
+  var t=c.currentTime+at,o=c.createOscillator(),g=c.createGain();
+  o.type=type;o.frequency.setValueAtTime(f,t);
+  g.gain.setValueAtTime(.0001,t);
+  g.gain.exponentialRampToValueAtTime(vol,t+.02);
+  g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+  o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+dur+.05);
+ }catch(e){}
+}
+var sfx={
+ tap:function(){tone(520,0,.06,"sine",.08)},
+ right:function(){tone(660,0,.12,"triangle",.18);tone(880,.11,.22,"triangle",.18)},
+ wrong:function(){tone(196,0,.2,"sawtooth",.1);tone(147,.16,.34,"sawtooth",.1)},
+ stack:function(){[523,659,784,1047].forEach(function(f,i){tone(f,i*.1,.26,"triangle",.17)});tone(1319,.45,.5,"sine",.14)},
+ win:function(){[523,659,784,1047,784,1047,1319].forEach(function(f,i){tone(f,i*.13,.34,"triangle",.19)});tone(1568,.95,.8,"sine",.15);tone(784,.95,.8,"sine",.1)},
+ lose:function(){[392,349,330,262].forEach(function(f,i){tone(f,i*.22,.4,"triangle",.14)})}
+};
+
+/* ---------- helpers ---------- */
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}
+function rnd(a){return a[Math.floor(Math.random()*a.length)]}
+function shuf(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
 function K(){return T[track]}
-function goal(){return K().length*2}
-function init(){st={chips:5,w:{},b:[0,0],used:{},q:null,a:null,stake:1,over:null};T.all.forEach(function(k){st.w[k]=0})}
-function stamped(k){return st.w[k]>=2}
-function pick(k){
- var ids=[];Q.forEach(function(x,i){if(x[0]==k&&!st.used[i])ids.push(i)});
- if(!ids.length){Q.forEach(function(x,i){if(x[0]==k){delete st.used[i];ids.push(i)}})}
- var i=ids[Math.floor(Math.random()*ids.length)];
- st.used[i]=1;st.q=i;st.a=null;st.stake=Math.min(st.stake,Math.max(1,Math.min(3,st.chips)));
+function goal(){return K().length*NEED}
+function done(k){return st.cleared[k]>=NEED}
+function stampsWon(){return K().filter(done).length}
+function clearedTotal(){return K().reduce(function(a,k){return a+Math.min(st.cleared[k],NEED)},0)}
+function pips(c){var s="";for(var i=0;i<NEED;i++)s+='<span'+(i<c?' class="on"':'')+'></span>';return s}
+function coins(n){var s="";for(var i=0;i<n;i++)s+='<span class="g-coin" aria-hidden="true"></span>';return s}
+
+function confetti(n){
+ if(reduce)return;
+ var box=document.createElement("div");box.className="g-conf";box.setAttribute("aria-hidden","true");
+ var cols=["#D9A93F","#ffffff","#6FD3A0","#F08A8A","#7FB4F0"];
+ for(var i=0;i<n;i++){
+  var s=document.createElement("i");
+  s.style.left=(Math.random()*100)+"%";
+  s.style.background=cols[i%cols.length];
+  s.style.animationDelay=(Math.random()*.4)+"s";
+  s.style.animationDuration=(1.4+Math.random()*1.2)+"s";
+  box.appendChild(s);
+ }
+ document.body.appendChild(box);
+ setTimeout(function(){if(box.parentNode)box.parentNode.removeChild(box)},3200);
+}
+
+/* ---------- state ---------- */
+function init(){
+ st={chips:5,cleared:{},qs:{},b:[0,0],cur:null,qi:null,a:null,stake:1,over:null,mood:"idle",say:rnd(SAY.start),note:"",justDone:null};
+ T.all.forEach(function(k){
+  st.cleared[k]=0;
+  var ids=[];Q.forEach(function(x,i){if(x[0]==k)ids.push(i)});
+  st.qs[k]=shuf(ids);
+ });
+}
+function choose(k){
+ st.cur=k;st.qi=st.qs[k][0];st.a=null;st.justDone=null;st.note="";
+ st.stake=Math.min(st.stake,Math.max(1,Math.min(3,st.chips)));
+ st.mood="idle";st.say=rnd(SAY.ask);
 }
 function ans(i){
  if(st.a!==null)return;
- var q=Q[st.q],ok=i===q[3];st.a=i;
- if(ok){st.chips+=st.stake;st.w[q[0]]++}else{st.chips=Math.max(0,st.chips-st.stake)}
+ var q=Q[st.qi],k=q[0],ok=i===q[3];
+ st.a=i;
+ if(ok){st.chips+=st.stake;st.qs[k].shift();st.cleared[k]++}
+ else{st.chips=Math.max(0,st.chips-st.stake);st.qs[k].push(st.qs[k].shift())}
  if(mode=="bots")P.forEach(function(p,j){if(Math.random()<p)st.b[j]++});
- if(K().every(stamped))st.over="win";else if(st.b.some(function(x){return x>=goal()}))st.over="lose";
+ if(ok&&st.stake==3)st.note="Confident and correct. That is secure knowledge.";
+ else if(ok&&st.stake==1)st.note="You knew more than you thought. Trust yourself on this one.";
+ else if(!ok&&st.stake==3)st.note="You were sure and it was wrong, so this topic is worth revising first.";
+ else if(!ok&&st.stake==1)st.note="You staked low, so you sensed it was shaky. Good instinct.";
+ else st.note="";
+ if(K().every(done))st.over="win";
+ else if(st.b.some(function(x){return x>=goal()}))st.over="lose";
+ if(st.over=="win"){st.mood="cheer";st.say=rnd(SAY.win);st.justDone=done(k)?k:null;sfx.win();confetti(70)}
+ else if(st.over=="lose"){st.mood="oops";st.say=rnd(SAY.lose);sfx.lose()}
+ else if(ok&&done(k)){st.justDone=k;st.mood="cheer";st.say=rnd(SAY.stack);sfx.stack();confetti(36)}
+ else if(ok){st.mood="happy";st.say=rnd(SAY.right);sfx.right()}
+ else{st.mood="oops";st.say=rnd(SAY.wrong);sfx.wrong()}
 }
-function seg(attr,list,cur){return '<div class="seg">'+list.map(function(x){return '<button class="gb" data-'+attr+'="'+x[0]+'" aria-pressed="'+(cur==x[0])+'">'+x[1]+'</button>'}).join("")+'</div>'}
-function render(){
- var h='<div class="bar">'+seg("m",[["solo","Solo"],["bots","Vs computers"]],mode)+seg("t",[["f1","FLK1"],["f2","FLK2"],["all","Both"]],track)+'<div><b>Chips:</b> '+st.chips+'</div></div>';
- h+='<div class="sts">'+K().map(function(k){return '<div class="st'+(stamped(k)?' d':'')+'">'+N[k]+'<br>'+(stamped(k)?'Stamp won ✓':st.w[k]+' of 2 correct')+'</div>'}).join("")+'</div>';
- if(mode=="bots")h+=["Computer 1","Computer 2"].map(function(n,j){return '<p class="bt">'+n+' <i style="width:'+Math.round(Math.min(st.b[j],goal())/goal()*140)+'px"></i> '+Math.min(st.b[j],goal())+' of '+goal()+'</p>'}).join("");
- if(st.q!==null){
-  var q=Q[st.q],d=st.a!==null;
-  h+='<p class="q" id="qq" tabindex="-1"><small class="bt">'+N[q[0]]+'</small><br>'+q[1]+'</p>';
-  if(!d)h+='<p class="bt">Stake: '+[1,2,3].map(function(n){return '<button class="gb'+(st.stake==n?' on':'')+'" data-s="'+n+'"'+(n>Math.max(1,st.chips)?' disabled':'')+'>'+n+'</button>'}).join(" ")+' chips</p>';
-  h+=q[2].map(function(o,i){var r=d&&i==q[3],w=d&&i==st.a&&i!=q[3];return '<button class="gb ob'+(r?' r':'')+(w?' w':'')+'" data-o="'+i+'"'+(d?' disabled':'')+'><b>'+"ABCDE"[i]+'</b><span>'+o+(r?' ✓':'')+(w?' ✗':'')+'</span></button>'}).join("");
-  if(d)h+='<div class="fb" role="status"><b>'+(st.a==q[3]?'Correct, +':'Not quite, −')+st.stake+' chip'+(st.stake>1?'s':'')+'.</b> '+q[4]+'</div><button class="gb on" data-act="next">'+(st.over?'See result':'Next card')+'</button>';
- }else if(st.over){
-  h+='<h3 class="q" id="qq" tabindex="-1">'+(st.over=="win"?'Admitted. You hold every stamp.':'Beaten to admission.')+'</h3><p>'+(st.over=="win"?'You finished with '+st.chips+' chips.':'A computer player collected its final stamp first. Try again.')+'</p><button class="gb on" data-act="again">Play again</button>';
- }else{
-  h+='<p class="bt" id="qq" tabindex="-1">Choose a subject stack.</p><div class="picks">'+K().map(function(k){return '<button class="gb" data-k="'+k+'"'+(stamped(k)?' disabled':'')+'><b>'+N[k]+'</b><br><small>'+(T.f1.indexOf(k)>-1?'FLK1':'FLK2')+' · '+(stamped(k)?'Stamp won':st.w[k]+' of 2 correct')+'</small></button>'}).join("")+'</div>';
+
+/* ---------- views ---------- */
+function seg(attr,list,cur,label){
+ return '<div class="g-grp"><span class="g-lbl">'+label+'</span><div class="g-seg">'+list.map(function(x){return '<button class="g-btn" data-'+attr+'="'+x[0]+'" aria-pressed="'+(cur==x[0])+'">'+x[1]+'</button>'}).join("")+'</div></div>';
+}
+function boardView(){
+ return '<p class="g-h" id="bh" tabindex="-1">Choose a stack</p><div class="g-stacks">'+K().map(function(k){
+  var c=st.cleared[k],d=done(k);
+  return '<button class="g-stack'+(d?' is-done':'')+'" data-k="'+k+'"'+(d?' disabled':'')+'><span class="g-badge">'+(T.f1.indexOf(k)>-1?'FLK1':'FLK2')+'</span><b>'+esc(N[k])+'</b><span class="g-pips" aria-hidden="true">'+pips(c)+'</span><small>'+(d?'Stamp earned':c+' of '+NEED+' cleared')+'</small>'+(d?'<span class="g-stamp" aria-hidden="true">Admitted</span>':'')+'</button>';
+ }).join("")+'</div>';
+}
+function cardView(){
+ var q=Q[st.qi],k=q[0],d=st.a!==null,ok=d&&st.a==q[3];
+ var h='<div class="g-card"><div class="g-card-top"><span class="g-badge">'+esc(N[k])+'</span><span class="g-pips" aria-hidden="true">'+pips(st.cleared[k])+'</span><small>'+st.cleared[k]+' of '+NEED+' cleared</small></div>';
+ h+='<p class="g-q" id="qq" tabindex="-1">'+q[1]+'</p>';
+ if(!d){
+  h+='<div class="g-stake"><span class="g-lbl">Your stake</span><div class="g-seg">'+[1,2,3].map(function(n){
+   return '<button class="g-btn g-st" data-s="'+n+'" aria-pressed="'+(st.stake==n)+'" aria-label="Stake '+n+' chip'+(n>1?'s':'')+'"'+(n>Math.max(1,st.chips)?' disabled':'')+'>'+coins(n)+'</button>';
+  }).join("")+'</div><small>1 chip means guessing. 3 chips means certain.</small></div>';
  }
- g.innerHTML=h;
+ h+='<div class="g-opts">'+q[2].map(function(o,i){
+  var r=d&&i==q[3],w=d&&i==st.a&&i!=q[3];
+  return '<button class="g-opt'+(r?' r':'')+(w?' w':'')+(d&&!r&&!w?' dim':'')+'" data-o="'+i+'"'+(d?' disabled':'')+'><b>'+"ABCDE"[i]+'</b><span>'+o+(r?' ✓':'')+(w?' ✗':'')+'</span></button>';
+ }).join("")+'</div>';
+ if(d){
+  h+='<div class="g-fb '+(ok?'good':'bad')+'" id="fb" tabindex="-1" role="status"><b>'+(ok?'Correct, +':'Not quite, −')+st.stake+' chip'+(st.stake>1?'s':'')+'.</b> '+q[4]+(st.note?'<p class="g-note">'+st.note+'</p>':'')+'</div>';
+  if(st.justDone)h+='<div class="g-celebrate"><span class="g-stamp g-big">Admitted</span><p><b>Stack cleared!</b> You earned the '+esc(N[st.justDone])+' stamp.</p></div>';
+  h+='<div class="g-actions">';
+  if(st.over)h+='<button class="g-go" data-act="next">See result</button>';
+  else if(st.justDone)h+='<button class="g-go" data-act="back">Choose next stack</button>';
+  else h+='<button class="g-go" data-act="same">Next card</button><button class="g-btn" data-act="back">Change stack</button>';
+  h+='</div>';
+ }
+ return h+'</div>';
 }
-g.addEventListener("click",function(e){
- var t=e.target.closest("button");if(!t)return;var d=t.dataset,f;
- if(d.m){mode=d.m;init()}
- else if(d.t){track=d.t;init()}
- else if(d.k)pick(d.k);
- else if(d.s)st.stake=+d.s;
- else if(d.o!==undefined)ans(+d.o);
- else if(d.act=="next")st.q=null;
- else if(d.act=="again")init();
+function endView(){
+ var w=st.over=="win";
+ return '<div class="g-end"><h3 id="end" tabindex="-1">'+(w?'Admitted!':'Beaten to admission')+'</h3><p>'+(w?'You cleared every stack and finished with '+st.chips+' chips.':'A computer player collected its final stamp first. You earned '+stampsWon()+' of '+K().length+' stamps.')+'</p><button class="g-go" data-act="again">Play again</button></div>';
+}
+function render(){
+ var h='<div class="g-top"><div class="g-mas-wrap g-'+st.mood+'">'+MAS[st.mood]+'</div><p class="g-say">'+esc(st.say)+'</p><div class="g-hud"><div class="g-stat"><span class="g-coin" aria-hidden="true"></span><b>'+st.chips+'</b><small>chips</small></div><div class="g-stat"><b>'+stampsWon()+'/'+K().length+'</b><small>stamps</small></div><button class="g-btn g-snd" data-act="snd">Sound '+(muted?'off':'on')+'</button></div></div>';
+ h+='<div class="g-setup">'+seg("m",[["solo","Solo"],["bots","Vs computers"]],mode,"Mode")+seg("t",[["f1","FLK1"],["f2","FLK2"],["all","Both"]],track,"Exam part")+'</div>';
+ if(mode=="bots"){
+  var rows=[["You",clearedTotal()],["Computer 1",Math.min(st.b[0],goal())],["Computer 2",Math.min(st.b[1],goal())]];
+  h+='<div class="g-opp" aria-label="Race progress">'+rows.map(function(r){return '<div class="g-oppr"><span>'+r[0]+'</span><span class="g-bar"><i style="width:'+Math.round(r[1]/goal()*100)+'%"></i></span><small>'+r[1]+' of '+goal()+'</small></div>'}).join("")+'</div>';
+ }
+ h+='<div class="g-main">'+((st.over&&st.cur===null)?endView():(st.cur!==null?cardView():boardView()))+'</div>';
+ root.innerHTML=h;
+}
+function focusOn(sel){
+ var el=sel?root.querySelector(sel):null;
+ if(el)el.focus({preventScroll:true});
+}
+
+root.addEventListener("click",function(e){
+ var t=e.target.closest("button");if(!t||t.disabled)return;
+ var d=t.dataset,f=null;
+ if(d.m){mode=d.m;init();sfx.tap();f='[data-m="'+d.m+'"]'}
+ else if(d.t){track=d.t;init();sfx.tap();f='[data-t="'+d.t+'"]'}
+ else if(d.k){sfx.tap();choose(d.k);f="#qq"}
+ else if(d.s){st.stake=+d.s;sfx.tap();f='[data-s="'+d.s+'"]'}
+ else if(d.o!==undefined){ans(+d.o);f="#fb"}
+ else if(d.act=="same"){var k=Q[st.qi][0];st.qi=st.qs[k][0];st.a=null;st.note="";st.justDone=null;st.mood="idle";st.say=rnd(SAY.ask);sfx.tap();f="#qq"}
+ else if(d.act=="back"){st.cur=null;st.a=null;st.note="";st.justDone=null;st.mood="idle";st.say=rnd(SAY.start);sfx.tap();f="#bh"}
+ else if(d.act=="next"){st.cur=null;f="#end"}
+ else if(d.act=="again"){init();sfx.tap();f="#bh"}
+ else if(d.act=="snd"){muted=!muted;try{localStorage.setItem("admitted-muted",muted?"1":"0")}catch(err){}sfx.tap();f='[data-act="snd"]'}
  else return;
  render();
- if(d.s)f=g.querySelector('[data-s="'+d.s+'"]');
- else if(d.o!==undefined)f=g.querySelector('[data-act="next"]');
- else if(d.m)f=g.querySelector('[data-m="'+d.m+'"]');
- else if(d.t)f=g.querySelector('[data-t="'+d.t+'"]');
- else f=g.querySelector("#qq");
- if(f)f.focus({preventScroll:true});
+ focusOn(f);
 });
 init();render();
 })();

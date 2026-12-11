@@ -1,10 +1,11 @@
 (function(){
 "use strict";
-var NEED=5;
+var CAP=15;
+var CFG=window.ADMITTED||{};
 var N={ct:"Contract & Tort",bu:"Business law & practice",dr:"Dispute resolution",ls:"Legal system",et:"Ethics",pr:"Property, land law & trusts",cr:"Crime & procedure",wi:"Wills & intestacy"};
 var T={f1:["ct","bu","dr","ls","et"],f2:["pr","cr","wi"]};T.all=T.f1.concat(T.f2);
 var P=[.75,.6];
-var Q=[
+var FREE=[
 ["ct","Ana posts her acceptance on Monday. Before it arrives, the offeror’s revocation reaches her by phone. The letter arrives Wednesday. Is there a contract?",["Yes, formed on posting.","No, the revocation came first.","Yes, formed on receipt.","No, the offer lapsed when she posted.","Yes, but only if the offeror agreed in writing to postal acceptance."],0,"Under the postal rule, acceptance takes effect when the letter is posted, so the contract was formed before the revocation reached Ana. Adams v Lindsell (1818); Henthorn v Fraser [1892]."],
 ["ct","Lee paints Mo’s fence without being asked. Afterwards Mo promises to pay him £100. Can Lee enforce the promise as a contract?",["Yes, Mo benefited from the work.","No, the work was past consideration.","Yes, any later promise binds.","Yes, because Lee relied on the promise.","No, because contracts for services must be in writing."],1,"Consideration must not be past. The work was done before the promise and without a request, so it cannot support it. Re McArdle [1951]; Roscorla v Thomas (1842)."],
 ["ct","A doctor negligently sends a patient home without examining him. The patient dies of poisoning that would have killed him even with proper treatment. Is the hospital liable for the death?",["Yes, the doctor breached a duty.","Yes, the harm was foreseeable.","No, the breach did not cause the death.","No, because the patient consented to the risk.","Yes, because the doctor failed to examine him."],2,"The ‘but for’ test fails: the patient would have died anyway, so factual causation is not shown. Barnett v Kensington and Chelsea HMC [1969]."],
@@ -47,22 +48,23 @@ var Q=[
 ["wi", "Joe makes a will and later marries Lena. The will was not made in contemplation of that marriage. What is the effect of the marriage?", ["It revokes the will.", "It has no effect on the will.", "Only gifts to Joe’s former partner fail.", "Lena takes half under the will.", "The will is suspended until Lena agrees."], 0, "Marriage or civil partnership revokes an existing will unless it was made in contemplation of it. Wills Act 1837 s 18."]
 ];
 var MAS={"idle": "<svg class=\"g-mas\" viewBox=\"0 0 120 120\" aria-hidden=\"true\" focusable=\"false\"><path d=\"M24 120 Q28 96 60 96 Q92 96 96 120Z\" fill=\"#14213D\"/><path d=\"M54 97 L59 97 L58 113 L53 112Z\" fill=\"#fff\"/><path d=\"M61 97 L66 97 L67 112 L62 113Z\" fill=\"#fff\"/><g fill=\"#14213D\" stroke=\"#14213D\" stroke-width=\"5\"><circle cx=\"30\" cy=\"66\" r=\"10\"/><circle cx=\"28\" cy=\"82\" r=\"10\"/><circle cx=\"90\" cy=\"66\" r=\"10\"/><circle cx=\"92\" cy=\"82\" r=\"10\"/></g><g fill=\"#F6F1E7\"><circle cx=\"30\" cy=\"66\" r=\"10\"/><circle cx=\"28\" cy=\"82\" r=\"10\"/><circle cx=\"90\" cy=\"66\" r=\"10\"/><circle cx=\"92\" cy=\"82\" r=\"10\"/></g><ellipse cx=\"60\" cy=\"70\" rx=\"25\" ry=\"27\" fill=\"#F8D9B5\" stroke=\"#14213D\" stroke-width=\"3\"/><g fill=\"#14213D\" stroke=\"#14213D\" stroke-width=\"5\"><circle cx=\"36\" cy=\"50\" r=\"13\"/><circle cx=\"48\" cy=\"38\" r=\"14\"/><circle cx=\"63\" cy=\"35\" r=\"14\"/><circle cx=\"78\" cy=\"40\" r=\"14\"/><circle cx=\"86\" cy=\"52\" r=\"12\"/><circle cx=\"60\" cy=\"48\" r=\"12\"/></g><g fill=\"#F6F1E7\"><circle cx=\"36\" cy=\"50\" r=\"13\"/><circle cx=\"48\" cy=\"38\" r=\"14\"/><circle cx=\"63\" cy=\"35\" r=\"14\"/><circle cx=\"78\" cy=\"40\" r=\"14\"/><circle cx=\"86\" cy=\"52\" r=\"12\"/><circle cx=\"60\" cy=\"48\" r=\"12\"/></g><circle cx=\"50\" cy=\"72\" r=\"3.6\" fill=\"#14213D\"/><circle cx=\"51.2\" cy=\"70.8\" r=\"1.1\" fill=\"#fff\"/><circle cx=\"70\" cy=\"72\" r=\"3.6\" fill=\"#14213D\"/><circle cx=\"71.2\" cy=\"70.8\" r=\"1.1\" fill=\"#fff\"/><circle cx=\"42\" cy=\"81\" r=\"4\" fill=\"#F4A3A3\" opacity=\".6\"/><circle cx=\"78\" cy=\"81\" r=\"4\" fill=\"#F4A3A3\" opacity=\".6\"/><path d=\"M52 82 Q60 89 68 82\" fill=\"none\" stroke=\"#14213D\" stroke-width=\"3\" stroke-linecap=\"round\"/></svg>", "happy": "<svg class=\"g-mas\" viewBox=\"0 0 120 120\" aria-hidden=\"true\" focusable=\"false\"><path d=\"M24 120 Q28 96 60 96 Q92 96 96 120Z\" fill=\"#14213D\"/><path d=\"M54 97 L59 97 L58 113 L53 112Z\" fill=\"#fff\"/><path d=\"M61 97 L66 97 L67 112 L62 113Z\" fill=\"#fff\"/><g fill=\"#14213D\" stroke=\"#14213D\" stroke-width=\"5\"><circle cx=\"30\" cy=\"66\" r=\"10\"/><circle cx=\"28\" cy=\"82\" r=\"10\"/><circle cx=\"90\" cy=\"66\" r=\"10\"/><circle cx=\"92\" cy=\"82\" r=\"10\"/></g><g fill=\"#F6F1E7\"><circle cx=\"30\" cy=\"66\" r=\"10\"/><circle cx=\"28\" cy=\"82\" r=\"10\"/><circle cx=\"90\" cy=\"66\" r=\"10\"/><circle cx=\"92\" cy=\"82\" r=\"10\"/></g><ellipse cx=\"60\" cy=\"70\" rx=\"25\" ry=\"27\" fill=\"#F8D9B5\" stroke=\"#14213D\" stroke-width=\"3\"/><g fill=\"#14213D\" stroke=\"#14213D\" stroke-width=\"5\"><circle cx=\"36\" cy=\"50\" r=\"13\"/><circle cx=\"48\" cy=\"38\" r=\"14\"/><circle cx=\"63\" cy=\"35\" r=\"14\"/><circle cx=\"78\" cy=\"40\" r=\"14\"/><circle cx=\"86\" cy=\"52\" r=\"12\"/><circle cx=\"60\" cy=\"48\" r=\"12\"/></g><g fill=\"#F6F1E7\"><circle cx=\"36\" cy=\"50\" r=\"13\"/><circle cx=\"48\" cy=\"38\" r=\"14\"/><circle cx=\"63\" cy=\"35\" r=\"14\"/><circle cx=\"78\" cy=\"40\" r=\"14\"/><circle cx=\"86\" cy=\"52\" r=\"12\"/><circle cx=\"60\" cy=\"48\" r=\"12\"/></g><path d=\"M45 73 Q50 66 55 73\" fill=\"none\" stroke=\"#14213D\" stroke-width=\"3\" stroke-linecap=\"round\"/><path d=\"M65 73 Q70 66 75 73\" fill=\"none\" stroke=\"#14213D\" stroke-width=\"3\" stroke-linecap=\"round\"/><circle cx=\"42\" cy=\"81\" r=\"4\" fill=\"#F4A3A3\" opacity=\".6\"/><circle cx=\"78\" cy=\"81\" r=\"4\" fill=\"#F4A3A3\" opacity=\".6\"/><path d=\"M50 80 Q60 96 70 80Z\" fill=\"#14213D\"/><path d=\"M55 88 Q60 92 65 88 Q60 85 55 88Z\" fill=\"#F08A8A\"/></svg>", "oops": "<svg class=\"g-mas\" viewBox=\"0 0 120 120\" aria-hidden=\"true\" focusable=\"false\"><path d=\"M24 120 Q28 96 60 96 Q92 96 96 120Z\" fill=\"#14213D\"/><path d=\"M54 97 L59 97 L58 113 L53 112Z\" fill=\"#fff\"/><path d=\"M61 97 L66 97 L67 112 L62 113Z\" fill=\"#fff\"/><g fill=\"#14213D\" stroke=\"#14213D\" stroke-width=\"5\"><circle cx=\"30\" cy=\"66\" r=\"10\"/><circle cx=\"28\" cy=\"82\" r=\"10\"/><circle cx=\"90\" cy=\"66\" r=\"10\"/><circle cx=\"92\" cy=\"82\" r=\"10\"/></g><g fill=\"#F6F1E7\"><circle cx=\"30\" cy=\"66\" r=\"10\"/><circle cx=\"28\" cy=\"82\" r=\"10\"/><circle cx=\"90\" cy=\"66\" r=\"10\"/><circle cx=\"92\" cy=\"82\" r=\"10\"/></g><ellipse cx=\"60\" cy=\"70\" rx=\"25\" ry=\"27\" fill=\"#F8D9B5\" stroke=\"#14213D\" stroke-width=\"3\"/><g fill=\"#14213D\" stroke=\"#14213D\" stroke-width=\"5\"><circle cx=\"36\" cy=\"50\" r=\"13\"/><circle cx=\"48\" cy=\"38\" r=\"14\"/><circle cx=\"63\" cy=\"35\" r=\"14\"/><circle cx=\"78\" cy=\"40\" r=\"14\"/><circle cx=\"86\" cy=\"52\" r=\"12\"/><circle cx=\"60\" cy=\"48\" r=\"12\"/></g><g fill=\"#F6F1E7\"><circle cx=\"36\" cy=\"50\" r=\"13\"/><circle cx=\"48\" cy=\"38\" r=\"14\"/><circle cx=\"63\" cy=\"35\" r=\"14\"/><circle cx=\"78\" cy=\"40\" r=\"14\"/><circle cx=\"86\" cy=\"52\" r=\"12\"/><circle cx=\"60\" cy=\"48\" r=\"12\"/></g><circle cx=\"50\" cy=\"72\" r=\"3.6\" fill=\"#14213D\"/><circle cx=\"51.2\" cy=\"70.8\" r=\"1.1\" fill=\"#fff\"/><circle cx=\"70\" cy=\"72\" r=\"3.6\" fill=\"#14213D\"/><circle cx=\"71.2\" cy=\"70.8\" r=\"1.1\" fill=\"#fff\"/><path d=\"M44 63 L55 66\" stroke=\"#14213D\" stroke-width=\"3\" stroke-linecap=\"round\"/><path d=\"M76 63 L65 66\" stroke=\"#14213D\" stroke-width=\"3\" stroke-linecap=\"round\"/><circle cx=\"42\" cy=\"81\" r=\"4\" fill=\"#F4A3A3\" opacity=\".6\"/><circle cx=\"78\" cy=\"81\" r=\"4\" fill=\"#F4A3A3\" opacity=\".6\"/><path d=\"M52 87 Q60 80 68 87\" fill=\"none\" stroke=\"#14213D\" stroke-width=\"3\" stroke-linecap=\"round\"/><path d=\"M91 50 Q96 57 91 62 Q86 57 91 50Z\" fill=\"#8EC9F0\" stroke=\"#14213D\" stroke-width=\"1.5\"/></svg>", "cheer": "<svg class=\"g-mas\" viewBox=\"0 0 120 120\" aria-hidden=\"true\" focusable=\"false\"><path d=\"M30 104 Q10 90 14 66\" fill=\"none\" stroke=\"#14213D\" stroke-width=\"6\" stroke-linecap=\"round\"/><path d=\"M90 104 Q110 90 106 66\" fill=\"none\" stroke=\"#14213D\" stroke-width=\"6\" stroke-linecap=\"round\"/><circle cx=\"14\" cy=\"62\" r=\"7\" fill=\"#F8D9B5\" stroke=\"#14213D\" stroke-width=\"3\"/><circle cx=\"106\" cy=\"62\" r=\"7\" fill=\"#F8D9B5\" stroke=\"#14213D\" stroke-width=\"3\"/><path d=\"M24 120 Q28 96 60 96 Q92 96 96 120Z\" fill=\"#14213D\"/><path d=\"M54 97 L59 97 L58 113 L53 112Z\" fill=\"#fff\"/><path d=\"M61 97 L66 97 L67 112 L62 113Z\" fill=\"#fff\"/><g fill=\"#14213D\" stroke=\"#14213D\" stroke-width=\"5\"><circle cx=\"30\" cy=\"66\" r=\"10\"/><circle cx=\"28\" cy=\"82\" r=\"10\"/><circle cx=\"90\" cy=\"66\" r=\"10\"/><circle cx=\"92\" cy=\"82\" r=\"10\"/></g><g fill=\"#F6F1E7\"><circle cx=\"30\" cy=\"66\" r=\"10\"/><circle cx=\"28\" cy=\"82\" r=\"10\"/><circle cx=\"90\" cy=\"66\" r=\"10\"/><circle cx=\"92\" cy=\"82\" r=\"10\"/></g><ellipse cx=\"60\" cy=\"70\" rx=\"25\" ry=\"27\" fill=\"#F8D9B5\" stroke=\"#14213D\" stroke-width=\"3\"/><g fill=\"#14213D\" stroke=\"#14213D\" stroke-width=\"5\"><circle cx=\"36\" cy=\"50\" r=\"13\"/><circle cx=\"48\" cy=\"38\" r=\"14\"/><circle cx=\"63\" cy=\"35\" r=\"14\"/><circle cx=\"78\" cy=\"40\" r=\"14\"/><circle cx=\"86\" cy=\"52\" r=\"12\"/><circle cx=\"60\" cy=\"48\" r=\"12\"/></g><g fill=\"#F6F1E7\"><circle cx=\"36\" cy=\"50\" r=\"13\"/><circle cx=\"48\" cy=\"38\" r=\"14\"/><circle cx=\"63\" cy=\"35\" r=\"14\"/><circle cx=\"78\" cy=\"40\" r=\"14\"/><circle cx=\"86\" cy=\"52\" r=\"12\"/><circle cx=\"60\" cy=\"48\" r=\"12\"/></g><path d=\"M45 73 Q50 66 55 73\" fill=\"none\" stroke=\"#14213D\" stroke-width=\"3\" stroke-linecap=\"round\"/><path d=\"M65 73 Q70 66 75 73\" fill=\"none\" stroke=\"#14213D\" stroke-width=\"3\" stroke-linecap=\"round\"/><circle cx=\"42\" cy=\"81\" r=\"4\" fill=\"#F4A3A3\" opacity=\".6\"/><circle cx=\"78\" cy=\"81\" r=\"4\" fill=\"#F4A3A3\" opacity=\".6\"/><path d=\"M50 80 Q60 96 70 80Z\" fill=\"#14213D\"/><path d=\"M55 88 Q60 92 65 88 Q60 85 55 88Z\" fill=\"#F08A8A\"/><path d=\"M8 34 l2 5 5 2 -5 2 -2 5 -2 -5 -5 -2 5 -2z\" fill=\"#D9A93F\"/><path d=\"M110 24 l2 5 5 2 -5 2 -2 5 -2 -5 -5 -2 5 -2z\" fill=\"#D9A93F\"/></svg>"};
+var Q=FREE.slice(),premium=0;
 var SAY={
- start:["Pick a stack and let’s earn some stamps!","Ready when you are. Choose a stack."],
- ask:["Take your time. Stake what you’re sure of.","Think it through, then commit.","Stake more when you’re sure, less when you’re guessing."],
- right:["Spot on!","Well argued!","Nicely reasoned!","Case closed on that one!"],
- wrong:["Not quite. Read the note and it will stick.","Objection sustained. Have a look at why.","That one will come back, so learn it now."],
- stack:["Stack cleared! That’s a stamp!","Every card cleared. Stamp earned!"],
- win:["Admitted! Congratulations, counsel!"],
- lose:["Beaten to admission this time. Shuffle up and go again!"]
+ start:["Pick a stack to begin.","Choose a stack. Earn its stamp."],
+ ask:["Stake what you are sure of.","Commit to an answer and to how sure you are."],
+ right:["Spot on.","Well reasoned.","Correct."],
+ wrong:["Not quite. Read the note.","Objection sustained. See why.","It will come back. Learn it now."],
+ stack:["Stamp earned!"],
+ win:["Admitted! Congratulations, counsel."],
+ lose:["Beaten to admission. Go again!"]
 };
 var root=document.getElementById("game");
 if(!root)return;
-var mode="solo",track="f1",st,muted=false,reduce=false;
+var mode="solo",track="f1",st,muted=false,reduce=false,rep=false,umsg="";
 try{muted=localStorage.getItem("admitted-muted")=="1"}catch(e){}
 try{reduce=window.matchMedia("(prefers-reduced-motion: reduce)").matches}catch(e){}
 
-/* ---------- sound (made in the browser, no audio files) ---------- */
+/* sound, made in the browser */
 var AC=window.AudioContext||window.webkitAudioContext,ctx=null;
 function audio(){
  if(muted||!AC)return null;
@@ -89,22 +91,22 @@ var sfx={
  lose:function(){[392,349,330,262].forEach(function(f,i){tone(f,i*.22,.4,"triangle",.14)})}
 };
 
-/* ---------- helpers ---------- */
+/* helpers */
 function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}
 function rnd(a){return a[Math.floor(Math.random()*a.length)]}
 function shuf(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
 function K(){return T[track]}
-function goal(){return K().length*NEED}
-function done(k){return st.cleared[k]>=NEED}
+function need(k){return st.need[k]}
+function goal(){return K().reduce(function(a,k){return a+need(k)},0)}
+function done(k){return st.cleared[k]>=need(k)}
 function stampsWon(){return K().filter(done).length}
-function clearedTotal(){return K().reduce(function(a,k){return a+Math.min(st.cleared[k],NEED)},0)}
-function pips(c){var s="";for(var i=0;i<NEED;i++)s+='<span'+(i<c?' class="on"':'')+'></span>';return s}
-function coins(n){var s="";for(var i=0;i<n;i++)s+='<span class="g-coin" aria-hidden="true"></span>';return s}
+function clearedTotal(){return K().reduce(function(a,k){return a+Math.min(st.cleared[k],need(k))},0)}
+function answered(){return T.all.reduce(function(a,k){return a+st.stats[k].n},0)}
 
 function confetti(n){
  if(reduce)return;
  var box=document.createElement("div");box.className="g-conf";box.setAttribute("aria-hidden","true");
- var cols=["#D9A93F","#ffffff","#6FD3A0","#F08A8A","#7FB4F0"];
+ var cols=["#C8962E","#ffffff","#4CB88A","#E87B7B","#6FA8E8"];
  for(var i=0;i<n;i++){
   var s=document.createElement("i");
   s.style.left=(Math.random()*100)+"%";
@@ -117,13 +119,14 @@ function confetti(n){
  setTimeout(function(){if(box.parentNode)box.parentNode.removeChild(box)},3200);
 }
 
-/* ---------- state ---------- */
+/* state: each stack is a queue, unseen cards first, missed cards return after a few more */
 function init(){
- st={chips:5,cleared:{},qs:{},b:[0,0],cur:null,qi:null,a:null,stake:1,over:null,mood:"idle",say:rnd(SAY.start),note:"",justDone:null};
+ st={chips:5,cleared:{},need:{},qs:{},stats:{},b:[0,0],cur:null,qi:null,a:null,stake:1,over:null,mood:"idle",say:rnd(SAY.start),note:"",justDone:null};
+ rep=false;
  T.all.forEach(function(k){
-  st.cleared[k]=0;
   var ids=[];Q.forEach(function(x,i){if(x[0]==k)ids.push(i)});
-  st.qs[k]=shuf(ids);
+  st.cleared[k]=0;st.need[k]=Math.min(CAP,ids.length);st.qs[k]=shuf(ids);
+  st.stats[k]={n:0,right:0,hiWrong:0,loRight:0,stake:0};
  });
 }
 function choose(k){
@@ -133,14 +136,14 @@ function choose(k){
 }
 function ans(i){
  if(st.a!==null)return;
- var q=Q[st.qi],k=q[0],ok=i===q[3];
- st.a=i;
- if(ok){st.chips+=st.stake;st.qs[k].shift();st.cleared[k]++}
- else{st.chips=Math.max(0,st.chips-st.stake);st.qs[k].push(st.qs[k].shift())}
+ var q=Q[st.qi],k=q[0],ok=i===q[3],s=st.stats[k];
+ st.a=i;s.n++;s.stake+=st.stake;
+ if(ok){st.chips+=st.stake;st.qs[k].shift();st.cleared[k]++;s.right++;if(st.stake==1)s.loRight++}
+ else{st.chips=Math.max(0,st.chips-st.stake);var c=st.qs[k].shift();st.qs[k].splice(Math.min(3,st.qs[k].length),0,c);if(st.stake==3)s.hiWrong++}
  if(mode=="bots")P.forEach(function(p,j){if(Math.random()<p)st.b[j]++});
  if(ok&&st.stake==3)st.note="Confident and correct. That is secure knowledge.";
- else if(ok&&st.stake==1)st.note="You knew more than you thought. Trust yourself on this one.";
- else if(!ok&&st.stake==3)st.note="You were sure and it was wrong, so this topic is worth revising first.";
+ else if(ok&&st.stake==1)st.note="You knew more than you thought. Trust yourself here.";
+ else if(!ok&&st.stake==3)st.note="Sure but wrong. Revise this topic first.";
  else if(!ok&&st.stake==1)st.note="You staked low, so you sensed it was shaky. Good instinct.";
  else st.note="";
  if(K().every(done))st.over="win";
@@ -152,53 +155,100 @@ function ans(i){
  else{st.mood="oops";st.say=rnd(SAY.wrong);sfx.wrong()}
 }
 
-/* ---------- views ---------- */
+/* premium cards: fetched from the unlock server with a code, never stored in this site */
+function deviceId(){
+ var d="";try{d=localStorage.getItem("admitted-device")||""}catch(e){}
+ if(!d){d=Math.random().toString(36).slice(2)+Date.now().toString(36);try{localStorage.setItem("admitted-device",d)}catch(e){}}
+ return d;
+}
+function valid(c){return c&&c.length==5&&typeof c[0]=="string"&&N[c[0]]&&typeof c[1]=="string"&&c[2]&&c[2].length==5&&typeof c[3]=="number"&&c[3]>=0&&c[3]<5&&typeof c[4]=="string"}
+function unlock(code,quiet){
+ if(!CFG.premiumApi){return}
+ umsg=quiet?"":"Checking your code…";if(!quiet)render();
+ return fetch(CFG.premiumApi.replace(/\/$/,"")+"/cards",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({code:code,device:deviceId()})})
+ .then(function(r){return r.json().then(function(j){return{ok:r.ok,j:j}})})
+ .then(function(x){
+  if(!x.ok||!x.j.cards){umsg=(x.j&&x.j.error)||"That code was not recognised.";if(quiet){try{localStorage.removeItem("admitted-code")}catch(e){}}render();return}
+  var extra=x.j.cards.filter(valid);
+  Q=FREE.concat(extra);premium=extra.length;
+  try{localStorage.setItem("admitted-code",code)}catch(e){}
+  umsg="Unlocked. "+Q.length+" cards in your stacks.";init();render();
+ })
+ .catch(function(){umsg="Could not reach the unlock service. Try again shortly.";render()});
+}
+
+/* views */
 function seg(attr,list,cur,label){
- return '<div class="g-grp"><span class="g-lbl">'+label+'</span><div class="g-seg">'+list.map(function(x){return '<button class="g-btn" data-'+attr+'="'+x[0]+'" aria-pressed="'+(cur==x[0])+'">'+x[1]+'</button>'}).join("")+'</div></div>';
+ return '<div class="g-grp"><span class="g-lbl">'+label+'</span><div class="g-seg" role="group" aria-label="'+label+'">'+list.map(function(x){return '<button class="g-btn" data-'+attr+'="'+x[0]+'" aria-pressed="'+(cur==x[0])+'">'+x[1]+'</button>'}).join("")+'</div></div>';
+}
+function tile(k){
+ var c=Math.min(st.cleared[k],need(k)),d=done(k),pc=Math.round(c/need(k)*100);
+ return '<button class="g-tile'+(d?' is-done':'')+'" data-k="'+k+'"'+(d?' disabled':'')+'><span class="g-tn">'+esc(N[k])+'</span><span class="g-tp" aria-hidden="true"><i style="width:'+pc+'%"></i></span><span class="g-tc">'+(d?'Stamped':c+' / '+need(k))+'</span></button>';
 }
 function boardView(){
- return '<p class="g-h" id="bh" tabindex="-1">Choose a stack</p><div class="g-stacks">'+K().map(function(k){
-  var c=st.cleared[k],d=done(k);
-  return '<button class="g-stack'+(d?' is-done':'')+'" data-k="'+k+'"'+(d?' disabled':'')+'><span class="g-badge">'+(T.f1.indexOf(k)>-1?'FLK1':'FLK2')+'</span><b>'+esc(N[k])+'</b><span class="g-pips" aria-hidden="true">'+pips(c)+'</span><small>'+(d?'Stamp earned':c+' of '+NEED+' cleared')+'</small>'+(d?'<span class="g-stamp" aria-hidden="true">Admitted</span>':'')+'</button>';
- }).join("")+'</div>';
+ var h='<div class="g-setup">'+seg("m",[["solo","Solo"],["bots","Vs computers"]],mode,"Mode")+seg("t",[["f1","FLK1"],["f2","FLK2"],["all","Both"]],track,"Exam part")+'</div>';
+ if(mode=="bots"){
+  var rows=[["You",clearedTotal()],["Computer 1",Math.min(st.b[0],goal())],["Computer 2",Math.min(st.b[1],goal())]];
+  h+='<div class="g-race" aria-label="Race progress">'+rows.map(function(r){return '<div><span>'+r[0]+'</span><span class="g-tp"><i style="width:'+Math.round(r[1]/goal()*100)+'%"></i></span><small>'+r[1]+'/'+goal()+'</small></div>'}).join("")+'</div>';
+ }
+ h+='<h2 class="g-h" id="bh" tabindex="-1">Choose a stack</h2>';
+ [["f1","FLK1"],["f2","FLK2"]].forEach(function(p){
+  var ks=K().filter(function(k){return T[p[0]].indexOf(k)>-1});
+  if(ks.length)h+='<h3 class="g-part">'+p[1]+'</h3><div class="g-list">'+ks.map(tile).join("")+'</div>';
+ });
+ h+='<p class="g-foot">A stamp needs '+(CAP)+' correct answers in a stack (fewer while a stack has fewer cards). Missed cards come back.'+(answered()?' <button class="g-link" data-act="rep">Confidence report</button>':'')+'</p>';
+ if(CFG.premiumApi){
+  h+='<form class="g-unlock" id="uf"><label for="ucode">'+(premium?'Premium unlocked':'Have a premium code?')+'</label>'+(premium?'':'<span><input id="ucode" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCD-EFGH-JKLM"><button class="g-btn" type="submit">Unlock</button></span>')+'<small id="umsg" role="status">'+esc(umsg)+'</small></form>';
+ }
+ return h;
 }
 function cardView(){
  var q=Q[st.qi],k=q[0],d=st.a!==null,ok=d&&st.a==q[3];
- var h='<div class="g-card"><div class="g-card-top"><span class="g-badge">'+esc(N[k])+'</span><span class="g-pips" aria-hidden="true">'+pips(st.cleared[k])+'</span><small>'+st.cleared[k]+' of '+NEED+' cleared</small></div>';
+ var h='<div class="g-card"><div class="g-ctop"><button class="g-link" data-act="back">‹ Stacks</button><span>'+esc(N[k])+' · '+Math.min(st.cleared[k],need(k))+' / '+need(k)+'</span></div>';
  h+='<p class="g-q" id="qq" tabindex="-1">'+q[1]+'</p>';
  if(!d){
-  h+='<div class="g-stake"><span class="g-lbl">Your stake</span><div class="g-seg">'+[1,2,3].map(function(n){
-   return '<button class="g-btn g-st" data-s="'+n+'" aria-pressed="'+(st.stake==n)+'" aria-label="Stake '+n+' chip'+(n>1?'s':'')+'"'+(n>Math.max(1,st.chips)?' disabled':'')+'>'+coins(n)+'</button>';
-  }).join("")+'</div><small>1 chip means guessing. 3 chips means certain.</small></div>';
+  var lab=["Guessing","Fairly sure","Certain"];
+  h+='<div class="g-stake"><span class="g-lbl">How sure are you?</span><div class="g-seg" role="group" aria-label="Stake">'+[1,2,3].map(function(n){
+   return '<button class="g-btn" data-s="'+n+'" aria-pressed="'+(st.stake==n)+'"'+(n>Math.max(1,st.chips)?' disabled':'')+'>'+n+' · '+lab[n-1]+'</button>';
+  }).join("")+'</div></div>';
  }
  h+='<div class="g-opts">'+q[2].map(function(o,i){
   var r=d&&i==q[3],w=d&&i==st.a&&i!=q[3];
   return '<button class="g-opt'+(r?' r':'')+(w?' w':'')+(d&&!r&&!w?' dim':'')+'" data-o="'+i+'"'+(d?' disabled':'')+'><b>'+"ABCDE"[i]+'</b><span>'+o+(r?' ✓':'')+(w?' ✗':'')+'</span></button>';
  }).join("")+'</div>';
  if(d){
-  h+='<div class="g-fb '+(ok?'good':'bad')+'" id="fb" tabindex="-1" role="status"><b>'+(ok?'Correct, +':'Not quite, −')+st.stake+' chip'+(st.stake>1?'s':'')+'.</b> '+q[4]+(st.note?'<p class="g-note">'+st.note+'</p>':'')+'</div>';
-  if(st.justDone)h+='<div class="g-celebrate"><span class="g-stamp g-big">Admitted</span><p><b>Stack cleared!</b> You earned the '+esc(N[st.justDone])+' stamp.</p></div>';
-  h+='<div class="g-actions">';
+  h+='<div class="g-fb '+(ok?'good':'bad')+'" id="fb" tabindex="-1" role="status"><b>'+(ok?'Correct, +':'Not quite, −')+st.stake+' chip'+(st.stake>1?'s':'')+'.</b> '+q[4]+(st.note?'<p class="g-note">'+st.note+'</p>':'')+(st.justDone?'<p class="g-stampmsg">Stamp earned: '+esc(N[st.justDone])+'</p>':'')+'</div><div class="g-actions">';
   if(st.over)h+='<button class="g-go" data-act="next">See result</button>';
   else if(st.justDone)h+='<button class="g-go" data-act="back">Choose next stack</button>';
-  else h+='<button class="g-go" data-act="same">Next card</button><button class="g-btn" data-act="back">Change stack</button>';
+  else h+='<button class="g-go" data-act="same">Next card</button>';
   h+='</div>';
  }
  return h+'</div>';
 }
+function reportHTML(){
+ var rows=T.all.filter(function(k){return st.stats[k].n>0}).sort(function(a,b){return st.stats[b].hiWrong-st.stats[a].hiWrong||(st.stats[a].right/st.stats[a].n)-(st.stats[b].right/st.stats[b].n)});
+ if(!rows.length)return '<p class="g-sub">Answer a few cards and your report will appear here.</p>';
+ var over=rows.filter(function(k){return st.stats[k].hiWrong>0}),under=rows.filter(function(k){return st.stats[k].loRight>0&&st.stats[k].hiWrong==0});
+ var h='<div class="g-rep"><h3>Confidence report</h3>';
+ h+='<p class="g-sub">'+(over.length?'<b>Revise first:</b> '+over.map(function(k){return esc(N[k])+' ('+st.stats[k].hiWrong+')'}).join(', ')+'. You staked 3 chips and were wrong.':'You never staked 3 chips on a wrong answer. Your confidence matched what you knew.')+(under.length?' <b>You know more than you think:</b> '+under.map(function(k){return esc(N[k])}).join(', ')+'.':'')+'</p>';
+ h+=rows.map(function(k){
+  var s=st.stats[k],pc=Math.round(s.right/s.n*100);
+  return '<div class="g-rr"><div class="g-rh"><b>'+esc(N[k])+'</b><span>'+s.right+'/'+s.n+' correct · avg stake '+(s.stake/s.n).toFixed(1)+'</span></div><span class="g-tp" aria-hidden="true"><i style="width:'+pc+'%"></i></span><div class="g-tags">'+(s.hiWrong?'<em class="bad">'+s.hiWrong+' sure but wrong</em>':'')+(s.loRight?'<em class="ok">'+s.loRight+' unsure but right</em>':'')+(!s.hiWrong&&!s.loRight?'<em>No flags</em>':'')+'</div></div>';
+ }).join("")+'</div>';
+ return h;
+}
 function endView(){
  var w=st.over=="win";
- return '<div class="g-end"><h3 id="end" tabindex="-1">'+(w?'Admitted!':'Beaten to admission')+'</h3><p>'+(w?'You cleared every stack and finished with '+st.chips+' chips.':'A computer player collected its final stamp first. You earned '+stampsWon()+' of '+K().length+' stamps.')+'</p><button class="g-go" data-act="again">Play again</button></div>';
+ return '<div class="g-end"><h2 id="end" tabindex="-1">'+(w?'Admitted!':'Beaten to admission')+'</h2><p class="g-sub">'+(w?'You cleared every stack and finished with '+st.chips+' chip'+(st.chips==1?'':'s')+'.':'A computer player finished first. You earned '+stampsWon()+' of '+K().length+' stamps.')+'</p>'+reportHTML()+'<div class="g-actions"><button class="g-go" data-act="again">Play again</button></div></div>';
 }
 function render(){
- var h='<div class="g-top"><div class="g-mas-wrap g-'+st.mood+'">'+MAS[st.mood]+'</div><p class="g-say">'+esc(st.say)+'</p><div class="g-hud"><div class="g-stat"><span class="g-coin" aria-hidden="true"></span><b>'+st.chips+'</b><small>chips</small></div><div class="g-stat"><b>'+stampsWon()+'/'+K().length+'</b><small>stamps</small></div><button class="g-btn g-snd" data-act="snd">Sound '+(muted?'off':'on')+'</button></div></div>';
- h+='<div class="g-setup">'+seg("m",[["solo","Solo"],["bots","Vs computers"]],mode,"Mode")+seg("t",[["f1","FLK1"],["f2","FLK2"],["all","Both"]],track,"Exam part")+'</div>';
- if(mode=="bots"){
-  var rows=[["You",clearedTotal()],["Computer 1",Math.min(st.b[0],goal())],["Computer 2",Math.min(st.b[1],goal())]];
-  h+='<div class="g-opp" aria-label="Race progress">'+rows.map(function(r){return '<div class="g-oppr"><span>'+r[0]+'</span><span class="g-bar"><i style="width:'+Math.round(r[1]/goal()*100)+'%"></i></span><small>'+r[1]+' of '+goal()+'</small></div>'}).join("")+'</div>';
- }
- h+='<div class="g-main">'+((st.over&&st.cur===null)?endView():(st.cur!==null?cardView():boardView()))+'</div>';
- root.innerHTML=h;
+ var h='<div class="g-top"><div class="g-who g-'+st.mood+'">'+MAS[st.mood]+'</div><p class="g-say">'+esc(st.say)+'</p><div class="g-hud"><span><b>'+st.chips+'</b> chip'+(st.chips==1?'':'s')+'</span><span><b>'+stampsWon()+'/'+K().length+'</b> stamps</span><button class="g-link" data-act="snd" aria-pressed="'+(!muted)+'">Sound '+(muted?'off':'on')+'</button></div></div>';
+ h+='<div class="g-main">';
+ if(rep)h+='<div class="g-card"><div class="g-ctop"><button class="g-link" id="rb" data-act="repback">‹ Stacks</button></div>'+reportHTML()+'</div>';
+ else if(st.over&&st.cur===null)h+=endView();
+ else if(st.cur!==null)h+=cardView();
+ else h+=boardView();
+ root.innerHTML=h+'</div>';
 }
 function focusOn(sel){
  var el=sel?root.querySelector(sel):null;
@@ -208,6 +258,7 @@ function focusOn(sel){
 root.addEventListener("click",function(e){
  var t=e.target.closest("button");if(!t||t.disabled)return;
  var d=t.dataset,f=null;
+ if(t.closest("form"))return;
  if(d.m){mode=d.m;init();sfx.tap();f='[data-m="'+d.m+'"]'}
  else if(d.t){track=d.t;init();sfx.tap();f='[data-t="'+d.t+'"]'}
  else if(d.k){sfx.tap();choose(d.k);f="#qq"}
@@ -217,10 +268,20 @@ root.addEventListener("click",function(e){
  else if(d.act=="back"){st.cur=null;st.a=null;st.note="";st.justDone=null;st.mood="idle";st.say=rnd(SAY.start);sfx.tap();f="#bh"}
  else if(d.act=="next"){st.cur=null;f="#end"}
  else if(d.act=="again"){init();sfx.tap();f="#bh"}
+ else if(d.act=="rep"){rep=true;sfx.tap();f="#rb"}
+ else if(d.act=="repback"){rep=false;sfx.tap();f="#bh"}
  else if(d.act=="snd"){muted=!muted;try{localStorage.setItem("admitted-muted",muted?"1":"0")}catch(err){}sfx.tap();f='[data-act="snd"]'}
  else return;
- render();
- focusOn(f);
+ render();focusOn(f);
 });
+root.addEventListener("submit",function(e){
+ if(e.target.id!="uf")return;
+ e.preventDefault();
+ var i=document.getElementById("ucode"),c=i?i.value.trim().toUpperCase():"";
+ if(!c){umsg="Enter your code first.";render();return}
+ unlock(c,false);
+});
+
 init();render();
+try{var saved=localStorage.getItem("admitted-code");if(saved&&CFG.premiumApi)unlock(saved,true)}catch(e){}
 })();

@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Admitted FAQ and launch updates</title>
+<meta name="description" content="Answers to common questions about Admitted, and a sign-up for launch updates.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&family=Public+Sans:wght@400;600&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="w">
+<header><a class="logo" href="index.html">Admitted</a><nav aria-label="Main"><a href="index.html">Home</a><a href="play.html">Play</a><a href="subjects.html">Subjects</a><a href="faq.html" aria-current="page">FAQ</a></nav></header>
+
+<main id="top">
+<section id="faq">
+<h2>Questions</h2>
+<details><summary>Is this official SQE1 material?</summary><p>No. Admitted is an independent revision aid. It is not produced, endorsed or approved by the SRA or any exam provider.</p></details>
+<details><summary>Can I rely on the answers?</summary><p>Use it to practise, not as your only source. Cards cite authorities, but the law and the exam specification change, so check against your course materials and the current SRA information.</p></details>
+<details><summary>What is available now?</summary><p>A playable round of 25 cards across eight subject groups covering FLK1 and FLK2, solo or against two computer players. The full decks are still being written and reviewed.</p></details>
+<details><summary>Can I play online with friends?</summary><p>Not yet. Online play is planned. For now you can play solo or against computer players in your browser.</p></details>
+</section>
+
+<section id="notify">
+<h2>Get notified when full decks launch</h2>
+<p class="intro">Leave your email and we will tell you when more cards and subject groups are ready.</p>
+<form class="nf" id="nform" novalidate>
+<input type="email" name="email" id="nemail" autocomplete="email" placeholder="you@example.com" aria-label="Email address" required>
+<button class="cta" type="submit">Notify me</button>
+</form>
+<p id="nmsg" role="status"></p>
+<p class="nm">We will only use your email to tell you about Admitted launches, and you can ask us to remove it at any time.</p>
+</section>
+</main>
+</div>
+
+<footer><div class="w">
+<p>Admitted is an independent study game and is not affiliated with or endorsed by the Solicitors Regulation Authority. It does not provide legal advice.</p>
+<p>Questions are written for revision and may contain errors. Always check against current law and official guidance.</p>
+</div></footer>
+<script src="notify.js"></script>
+</body>
+</html>

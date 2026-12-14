@@ -49,6 +49,24 @@ var FREE=[
 ];
 var MAS={"idle": "<svg class=\"g-mas\" viewBox=\"0 0 120 120\" aria-hidden=\"true\" focusable=\"false\"><rect x=\"6\" y=\"6\" width=\"108\" height=\"108\" rx=\"30\" fill=\"#1B2A4A\" stroke=\"#3A4C73\" stroke-width=\"2\"/><g transform=\"rotate(-35 60 50)\"><rect x=\"56\" y=\"48\" width=\"9\" height=\"54\" rx=\"4\" fill=\"#EAD9B2\"/><rect x=\"34\" y=\"26\" width=\"52\" height=\"26\" rx=\"6\" fill=\"#C8962E\"/><rect x=\"28\" y=\"22\" width=\"10\" height=\"34\" rx=\"4\" fill=\"#FFFFFF\"/><rect x=\"82\" y=\"22\" width=\"10\" height=\"34\" rx=\"4\" fill=\"#FFFFFF\"/></g><rect x=\"28\" y=\"96\" width=\"64\" height=\"9\" rx=\"4\" fill=\"#FFFFFF\"/></svg>", "happy": "<svg class=\"g-mas\" viewBox=\"0 0 120 120\" aria-hidden=\"true\" focusable=\"false\"><rect x=\"6\" y=\"6\" width=\"108\" height=\"108\" rx=\"30\" fill=\"#1B2A4A\" stroke=\"#3A4C73\" stroke-width=\"2\"/><g transform=\"rotate(-48 60 50)\"><rect x=\"56\" y=\"48\" width=\"9\" height=\"54\" rx=\"4\" fill=\"#EAD9B2\"/><rect x=\"34\" y=\"26\" width=\"52\" height=\"26\" rx=\"6\" fill=\"#C8962E\"/><rect x=\"28\" y=\"22\" width=\"10\" height=\"34\" rx=\"4\" fill=\"#FFFFFF\"/><rect x=\"82\" y=\"22\" width=\"10\" height=\"34\" rx=\"4\" fill=\"#FFFFFF\"/></g><rect x=\"28\" y=\"96\" width=\"64\" height=\"9\" rx=\"4\" fill=\"#FFFFFF\"/><path d=\"M96 24 v10 M91 29 h10\" stroke=\"#C8962E\" stroke-width=\"3\" stroke-linecap=\"round\"/></svg>", "oops": "<svg class=\"g-mas\" viewBox=\"0 0 120 120\" aria-hidden=\"true\" focusable=\"false\"><rect x=\"6\" y=\"6\" width=\"108\" height=\"108\" rx=\"30\" fill=\"#1B2A4A\" stroke=\"#3A4C73\" stroke-width=\"2\"/><g transform=\"rotate(-18 60 50)\"><rect x=\"56\" y=\"48\" width=\"9\" height=\"54\" rx=\"4\" fill=\"#EAD9B2\"/><rect x=\"34\" y=\"26\" width=\"52\" height=\"26\" rx=\"6\" fill=\"#C8962E\"/><rect x=\"28\" y=\"22\" width=\"10\" height=\"34\" rx=\"4\" fill=\"#FFFFFF\"/><rect x=\"82\" y=\"22\" width=\"10\" height=\"34\" rx=\"4\" fill=\"#FFFFFF\"/></g><rect x=\"28\" y=\"96\" width=\"64\" height=\"9\" rx=\"4\" fill=\"#FFFFFF\"/><path d=\"M30 96 l-8 -4 M90 96 l8 -4 M60 92 v-6\" stroke=\"#8FA0C2\" stroke-width=\"3\" stroke-linecap=\"round\"/></svg>", "cheer": "<svg class=\"g-mas\" viewBox=\"0 0 120 120\" aria-hidden=\"true\" focusable=\"false\"><rect x=\"6\" y=\"6\" width=\"108\" height=\"108\" rx=\"30\" fill=\"#1B2A4A\" stroke=\"#3A4C73\" stroke-width=\"2\"/><g transform=\"rotate(-55 60 50)\"><rect x=\"56\" y=\"48\" width=\"9\" height=\"54\" rx=\"4\" fill=\"#EAD9B2\"/><rect x=\"34\" y=\"26\" width=\"52\" height=\"26\" rx=\"6\" fill=\"#C8962E\"/><rect x=\"28\" y=\"22\" width=\"10\" height=\"34\" rx=\"4\" fill=\"#FFFFFF\"/><rect x=\"82\" y=\"22\" width=\"10\" height=\"34\" rx=\"4\" fill=\"#FFFFFF\"/></g><rect x=\"28\" y=\"96\" width=\"64\" height=\"9\" rx=\"4\" fill=\"#FFFFFF\"/><path d=\"M96 22 v12 M90 28 h12 M20 34 v8 M16 38 h8 M98 62 v6 M95 65 h6\" stroke=\"#C8962E\" stroke-width=\"3\" stroke-linecap=\"round\"/></svg>"};
 var Q=FREE.slice(),premium=0;
+var LS=CFG.levelSize||5,lvl=1,LV=[],confirmReset=false;
+function hid(t){var h=5381,i;for(i=0;i<t.length;i++)h=((h<<5)+h+t.charCodeAt(i))>>>0;return h.toString(36)}
+function load(){try{var o=JSON.parse(localStorage.getItem("admitted-progress-v1"));if(o&&o.v==1&&o.c&&o.w&&o.s)return o}catch(e){}return{v:1,c:{},w:{},s:{}}}
+var store=load();
+function save(){try{localStorage.setItem("admitted-progress-v1",JSON.stringify(store))}catch(e){}}
+function wonSet(l){return store.w[l]||(store.w[l]=[])}
+function indexLevels(){var cnt={};LV=Q.map(function(x){cnt[x[0]]=(cnt[x[0]]||0);return Math.floor(cnt[x[0]]++/LS)+1})}
+function hasLevel(l){return LV.some(function(x){return x==l})}
+function hasIn(l,k){return Q.some(function(x,i){return x[0]==k&&LV[i]==l})}
+function maxLevel(){return Math.max(2,LV.reduce(function(a,x){return Math.max(a,x)},1))}
+function unlocked(l){
+ if(!hasLevel(l))return false;
+ if(l==1)return true;
+ return T[track].every(function(k){return !hasIn(l-1,k)||wonSet(l-1).indexOf(k)>-1});
+}
+function rank(i){var c=store.c[hid(Q[i][1])];return !c?0:(c[2]?2:1)}
+function order(ids){return shuf(ids).sort(function(a,b){return rank(a)-rank(b)})}
+function totals(){var n=0,r=0;for(var k in store.s){n+=store.s[k][0];r+=store.s[k][1]}return{n:n,r:r}}
 var SAY={
  start:["Pick a case file to begin.","Choose a case file. Win the case."],
  ask:["Stake what you are sure of.","Commit to an answer and to how sure you are."],
@@ -95,7 +113,7 @@ var sfx={
 function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}
 function rnd(a){return a[Math.floor(Math.random()*a.length)]}
 function shuf(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
-function K(){return T[track]}
+function K(){return T[track].filter(function(k){return !st||st.need[k]===undefined||st.need[k]>0})}
 function need(k){return st.need[k]}
 function goal(){return K().reduce(function(a,k){return a+need(k)},0)}
 function done(k){return st.cleared[k]>=need(k)}
@@ -121,11 +139,14 @@ function confetti(n){
 
 /* state: each stack is a queue, unseen cards first, missed cards return after a few more */
 function init(){
+ indexLevels();
+ if(!unlocked(lvl))lvl=1;
  st={chips:5,cleared:{},need:{},qs:{},stats:{},b:[0,0],cur:null,qi:null,a:null,stake:1,over:null,mood:"idle",say:rnd(SAY.start),note:"",justDone:null};
  rep=false;
  T.all.forEach(function(k){
-  var ids=[];Q.forEach(function(x,i){if(x[0]==k)ids.push(i)});
-  st.cleared[k]=0;st.need[k]=Math.min(CAP,ids.length);st.qs[k]=shuf(ids);
+  var ids=[];Q.forEach(function(x,i){if(x[0]==k&&LV[i]==lvl)ids.push(i)});
+  st.need[k]=Math.min(CAP,ids.length);st.qs[k]=order(ids);
+  st.cleared[k]=(ids.length&&wonSet(lvl).indexOf(k)>-1)?st.need[k]:0;
   st.stats[k]={n:0,right:0,hiWrong:0,loRight:0,stake:0};
  });
 }
@@ -140,6 +161,10 @@ function ans(i){
  st.a=i;s.n++;s.stake+=st.stake;
  if(ok){st.chips+=st.stake;st.qs[k].shift();st.cleared[k]++;s.right++;if(st.stake==1)s.loRight++}
  else{st.chips=Math.max(0,st.chips-st.stake);var c=st.qs[k].shift();st.qs[k].splice(Math.min(3,st.qs[k].length),0,c);if(st.stake==3)s.hiWrong++}
+ var key=hid(q[1]),cc=store.c[key]||(store.c[key]=[0,0,0]);cc[0]++;if(ok)cc[1]++;cc[2]=ok?1:0;
+ var g=store.s[k]||(store.s[k]=[0,0,0,0]);g[0]++;if(ok)g[1]++;if(!ok&&st.stake==3)g[2]++;if(ok&&st.stake==1)g[3]++;
+ if(done(k)&&wonSet(lvl).indexOf(k)<0)wonSet(lvl).push(k);
+ save();
  if(mode=="bots")P.forEach(function(p,j){if(Math.random()<p)st.b[j]++});
  if(ok&&st.stake==3)st.note="Confident and correct. That is secure knowledge.";
  else if(ok&&st.stake==1)st.note="You knew more than you thought. Trust yourself here.";
@@ -185,18 +210,32 @@ function tile(k){
  var c=Math.min(st.cleared[k],need(k)),d=done(k),pc=Math.round(c/need(k)*100);
  return '<button class="g-tile'+(d?' is-done':'')+'" data-k="'+k+'"'+(d?' disabled':'')+'><span class="g-tn">'+esc(N[k])+'</span><span class="g-tp" aria-hidden="true"><i style="width:'+pc+'%"></i></span><span class="g-tc">'+(d?'Case won':c+' / '+need(k))+'</span></button>';
 }
+function levelRow(){
+ var mx=maxLevel(),b='';
+ for(var l=1;l<=mx;l++){var ok=unlocked(l);b+='<button class="g-btn" data-lv="'+l+'" aria-pressed="'+(lvl==l)+'"'+(ok?'':' disabled')+'>Level '+l+(ok?'':' · locked')+'</button>'}
+ var nx=lvl+1,msg='';
+ if(nx<=mx&&!unlocked(nx))msg=hasLevel(nx)?'Win every case in Level '+lvl+' ('+({f1:"FLK1",f2:"FLK2",all:"FLK1 and FLK2"})[track]+') to unlock Level '+nx+'.':'Level '+nx+' arrives with Premium.';
+ return '<div class="g-grp g-lv"><span class="g-lbl">Level</span><div class="g-seg" role="group" aria-label="Level">'+b+'</div></div>'+(msg?'<p class="g-lock">'+msg+'</p>':'');
+}
 function boardView(){
  var h='<div class="g-setup">'+seg("m",[["solo","Solo"],["bots","Vs computers"]],mode,"Mode")+seg("t",[["f1","FLK1"],["f2","FLK2"],["all","Both"]],track,"Exam part")+'</div>';
  if(mode=="bots"){
   var rows=[["You",clearedTotal()],["Computer 1",Math.min(st.b[0],goal())],["Computer 2",Math.min(st.b[1],goal())]];
   h+='<div class="g-race" aria-label="Race progress">'+rows.map(function(r){return '<div><span>'+r[0]+'</span><span class="g-tp"><i style="width:'+Math.round(r[1]/goal()*100)+'%"></i></span><small>'+r[1]+'/'+goal()+'</small></div>'}).join("")+'</div>';
  }
+ h+=levelRow();
  h+='<h2 class="g-h" id="bh" tabindex="-1">Choose a case file</h2>';
+ if(K().length&&K().every(done)){
+  var nx=unlocked(lvl+1);
+  h+='<div class="g-fb good g-lvdone"><b>Level '+lvl+' complete.</b> '+(nx?'Level '+(lvl+1)+' is open.':(hasLevel(lvl+1)?'':'More levels are coming.'))+'<p class="g-actions">'+(nx?'<button class="g-go" data-lv="'+(lvl+1)+'">Go to Level '+(lvl+1)+'</button>':'')+'<button class="g-link" data-act="replay">Replay level '+lvl+'</button></p></div>';
+ }
  [["f1","FLK1"],["f2","FLK2"]].forEach(function(p){
   var ks=K().filter(function(k){return T[p[0]].indexOf(k)>-1});
   if(ks.length)h+='<h3 class="g-part">'+p[1]+'</h3><div class="g-list">'+ks.map(tile).join("")+'</div>';
  });
- h+='<p class="g-foot">To win a case you need '+(CAP)+' correct answers in its file (fewer while a file has fewer cards). Missed cards come back.'+(answered()?' <button class="g-link" data-act="rep">Confidence report</button>':'')+'</p>';
+ h+='<p class="g-foot">Win a case by answering every card in its file correctly (up to '+CAP+' per level). Missed cards come back.'+(answered()?' <button class="g-link" data-act="rep">Confidence report</button>':'')+'</p>';
+ var tt=totals();
+ if(tt.n)h+='<p class="g-foot g-saved">Saved on this device: '+tt.n+' answered, '+Math.round(tt.r/tt.n*100)+'% correct. <button class="g-link" data-act="reset">'+(confirmReset?'Click again to erase it':'Reset progress')+'</button></p>';
  if(CFG.premiumApi){
   h+='<form class="g-unlock" id="uf"><label for="ucode">'+(premium?'Premium unlocked':'Have a premium code?')+'</label>'+(premium?'':'<span><input id="ucode" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCD-EFGH-JKLM"><button class="g-btn" type="submit">Unlock</button></span>')+'<small id="umsg" role="status">'+esc(umsg)+'</small></form>';
  }
@@ -239,10 +278,10 @@ function reportHTML(){
 }
 function endView(){
  var w=st.over=="win";
- return '<div class="g-end"><h2 id="end" tabindex="-1">'+(w?'Admitted!':'Beaten to admission')+'</h2><p class="g-sub">'+(w?'You won every case and finished with '+st.chips+' chip'+(st.chips==1?'':'s')+'.':'A computer player finished first. You won '+stampsWon()+' of '+K().length+' cases.')+'</p>'+reportHTML()+'<div class="g-actions"><button class="g-go" data-act="again">Play again</button></div></div>';
+ return '<div class="g-end"><h2 id="end" tabindex="-1">'+(w?'Admitted!':'Beaten to admission')+'</h2><p class="g-sub">'+(w?'You won every case and finished with '+st.chips+' chip'+(st.chips==1?'':'s')+'.':'A computer player finished first. You won '+stampsWon()+' of '+K().length+' cases.')+'</p>'+reportHTML()+'<div class="g-actions">'+(w&&unlocked(lvl+1)?'<button class="g-go" data-lv="'+(lvl+1)+'">Go to Level '+(lvl+1)+'</button><button class="g-link" data-act="again">Replay level '+lvl+'</button>':'<button class="g-go" data-act="again">'+(w?'Replay level '+lvl:'Play again')+'</button>')+'</div></div>';
 }
 function render(){
- var h='<div class="g-top"><div class="g-who g-'+st.mood+'">'+MAS[st.mood]+'</div><p class="g-say">'+esc(st.say)+'</p><div class="g-hud"><span><b>'+st.chips+'</b> chip'+(st.chips==1?'':'s')+'</span><span><b>'+stampsWon()+'/'+K().length+'</b> cases won</span><button class="g-link" data-act="snd" aria-pressed="'+(!muted)+'">Sound '+(muted?'off':'on')+'</button></div></div>';
+ var h='<div class="g-top"><div class="g-who g-'+st.mood+'">'+MAS[st.mood]+'</div><p class="g-say">'+esc(st.say)+'</p><div class="g-hud"><span><b>'+st.chips+'</b> chip'+(st.chips==1?'':'s')+'</span><span>Level <b>'+lvl+'</b></span><span><b>'+stampsWon()+'/'+K().length+'</b> cases won</span><button class="g-link" data-act="snd" aria-pressed="'+(!muted)+'">Sound '+(muted?'off':'on')+'</button></div></div>';
  h+='<div class="g-main">';
  if(rep)h+='<div class="g-card"><div class="g-ctop"><button class="g-link" id="rb" data-act="repback">‹ Cases</button></div>'+reportHTML()+'</div>';
  else if(st.over&&st.cur===null)h+=endView();
@@ -259,6 +298,7 @@ root.addEventListener("click",function(e){
  var t=e.target.closest("button");if(!t||t.disabled)return;
  var d=t.dataset,f=null;
  if(t.closest("form"))return;
+ if(!d.act||d.act!="reset")confirmReset=false;
  if(d.m){mode=d.m;init();sfx.tap();f='[data-m="'+d.m+'"]'}
  else if(d.t){track=d.t;init();sfx.tap();f='[data-t="'+d.t+'"]'}
  else if(d.k){sfx.tap();choose(d.k);f="#qq"}
@@ -267,7 +307,10 @@ root.addEventListener("click",function(e){
  else if(d.act=="same"){var k=Q[st.qi][0];st.qi=st.qs[k][0];st.a=null;st.note="";st.justDone=null;st.mood="idle";st.say=rnd(SAY.ask);sfx.tap();f="#qq"}
  else if(d.act=="back"){st.cur=null;st.a=null;st.note="";st.justDone=null;st.mood="idle";st.say=rnd(SAY.start);sfx.tap();f="#bh"}
  else if(d.act=="next"){st.cur=null;f="#end"}
- else if(d.act=="again"){init();sfx.tap();f="#bh"}
+ else if(d.lv){lvl=+d.lv;confirmReset=false;init();sfx.tap();f='[data-lv="'+d.lv+'"]'}
+ else if(d.act=="again"){if(st.over=="win")store.w[lvl]=wonSet(lvl).filter(function(x){return T[track].indexOf(x)<0});save();init();sfx.tap();f="#bh"}
+ else if(d.act=="replay"){store.w[lvl]=wonSet(lvl).filter(function(x){return T[track].indexOf(x)<0});save();init();sfx.tap();f="#bh"}
+ else if(d.act=="reset"){if(!confirmReset){confirmReset=true;f='[data-act="reset"]'}else{confirmReset=false;store={v:1,c:{},w:{},s:{}};save();lvl=1;init();f="#bh"}sfx.tap()}
  else if(d.act=="rep"){rep=true;sfx.tap();f="#rb"}
  else if(d.act=="repback"){rep=false;sfx.tap();f="#bh"}
  else if(d.act=="snd"){muted=!muted;try{localStorage.setItem("admitted-muted",muted?"1":"0")}catch(err){}sfx.tap();f='[data-act="snd"]'}

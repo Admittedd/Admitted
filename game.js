@@ -58,7 +58,7 @@ function wonSet(l){return store.w[l]||(store.w[l]=[])}
 function indexLevels(){var cnt={};LV=Q.map(function(x){cnt[x[0]]=(cnt[x[0]]||0);return Math.floor(cnt[x[0]]++/LS)+1})}
 function hasLevel(l){return LV.some(function(x){return x==l})}
 function hasIn(l,k){return Q.some(function(x,i){return x[0]==k&&LV[i]==l})}
-function maxLevel(){return Math.max(2,LV.reduce(function(a,x){return Math.max(a,x)},1))}
+function maxLevel(){return Math.max(5,LV.reduce(function(a,x){return Math.max(a,x)},1))}
 function unlocked(l){
  if(!hasLevel(l))return false;
  if(l==1)return true;
@@ -211,11 +211,19 @@ function tile(k){
  return '<button class="g-tile'+(d?' is-done':'')+'" data-k="'+k+'"'+(d?' disabled':'')+'><span class="g-tn">'+esc(N[k])+'</span><span class="g-tp" aria-hidden="true"><i style="width:'+pc+'%"></i></span><span class="g-tc">'+(d?'Case won':c+' / '+need(k))+'</span></button>';
 }
 function levelRow(){
- var mx=maxLevel(),b='';
- for(var l=1;l<=mx;l++){var ok=unlocked(l);b+='<button class="g-btn" data-lv="'+l+'" aria-pressed="'+(lvl==l)+'"'+(ok?'':' disabled')+'>Level '+l+(ok?'':' · locked')+'</button>'}
+ var mx=maxLevel(),b='',l;
+ for(l=1;l<=mx;l++){
+  var ok=unlocked(l),has=hasLevel(l),ids=[];
+  Q.forEach(function(x,i){if(LV[i]==l&&T[track].indexOf(x[0])>-1)ids.push(i)});
+  var got=ids.filter(function(i){var c=store.c[hid(Q[i][1])];return c&&c[2]}).length;
+  var ks=T[track].filter(function(k){return hasIn(l,k)}),cw=ks.filter(function(k){return wonSet(l).indexOf(k)>-1}).length;
+  var pc=ids.length?Math.round(got/ids.length*100):0;
+  var lab=!has?(premium?'Coming soon':'Premium'):(!ok?'Locked':cw+' / '+ks.length+' cases');
+  b+='<button class="g-lvl'+(cw&&cw==ks.length?' is-done':'')+'" data-lv="'+l+'" aria-pressed="'+(lvl==l)+'"'+(ok?'':' disabled')+'><span class="g-lvn">Level '+l+'</span><span class="g-tp" aria-hidden="true"><i style="width:'+pc+'%"></i></span><span class="g-lvc">'+lab+'</span></button>';
+ }
  var nx=lvl+1,msg='';
- if(nx<=mx&&!unlocked(nx))msg=hasLevel(nx)?'Win every case in Level '+lvl+' ('+({f1:"FLK1",f2:"FLK2",all:"FLK1 and FLK2"})[track]+') to unlock Level '+nx+'.':'Level '+nx+' arrives with Premium.';
- return '<div class="g-grp g-lv"><span class="g-lbl">Level</span><div class="g-seg" role="group" aria-label="Level">'+b+'</div></div>'+(msg?'<p class="g-lock">'+msg+'</p>':'');
+ if(nx<=mx&&!unlocked(nx))msg=hasLevel(nx)?'Win every case in Level '+lvl+' ('+({f1:"FLK1",f2:"FLK2",all:"FLK1 and FLK2"})[track]+') to unlock Level '+nx+'.':(premium?'Level '+nx+' is coming soon.':'Level '+nx+' arrives with Premium.');
+ return '<div class="g-levels" role="group" aria-label="Level">'+b+'</div>'+(msg?'<p class="g-lock">'+msg+'</p>':'');
 }
 function boardView(){
  var h='<div class="g-setup">'+seg("m",[["solo","Solo"],["bots","Vs computers"]],mode,"Mode")+seg("t",[["f1","FLK1"],["f2","FLK2"],["all","Both"]],track,"Exam part")+'</div>';
@@ -227,7 +235,7 @@ function boardView(){
  h+='<h2 class="g-h" id="bh" tabindex="-1">Choose a case file</h2>';
  if(K().length&&K().every(done)){
   var nx=unlocked(lvl+1);
-  h+='<div class="g-fb good g-lvdone"><b>Level '+lvl+' complete.</b> '+(nx?'Level '+(lvl+1)+' is open.':(hasLevel(lvl+1)?'':'More levels are coming.'))+'<p class="g-actions">'+(nx?'<button class="g-go" data-lv="'+(lvl+1)+'">Go to Level '+(lvl+1)+'</button>':'')+'<button class="g-link" data-act="replay">Replay level '+lvl+'</button></p></div>';
+  h+='<div class="g-fb good g-lvdone"><b>Level '+lvl+' complete.</b> '+(nx?'Level '+(lvl+1)+' is open.':(hasLevel(lvl+1)?'':'More levels are coming soon.'))+'<p class="g-actions">'+(nx?'<button class="g-go" data-lv="'+(lvl+1)+'">Go to Level '+(lvl+1)+'</button>':'')+'<button class="g-link" data-act="replay">Replay level '+lvl+'</button></p></div>';
  }
  [["f1","FLK1"],["f2","FLK2"]].forEach(function(p){
   var ks=K().filter(function(k){return T[p[0]].indexOf(k)>-1});

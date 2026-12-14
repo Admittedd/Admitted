@@ -180,3 +180,13 @@ footer nav a{padding:4px 12px 4px 0;font-size:14px}
 .g-lvdone{margin:0 0 14px}
 .g-lvdone .g-actions{margin:10px 0 0;align-items:center}
 .g-saved{margin-top:8px}
+
+/* level progress tiles */
+.g-levels{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:8px;margin:0 0 6px}
+.g-lvl{display:grid;gap:6px;text-align:left;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:10px 12px;border-radius:12px;cursor:pointer;font:inherit}
+.g-lvl[aria-pressed=true]{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.g-lvl:hover:not(:disabled){border-color:var(--accent)}
+.g-lvl:disabled{opacity:.55;cursor:not-allowed}
+.g-lvl.is-done .g-tp i{background:var(--ok)}
+.g-lvn{font-weight:600;font-size:14px}
+.g-lvc{font-size:12px;color:var(--mute)}
